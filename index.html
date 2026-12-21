@@ -406,6 +406,12 @@ main:not(.tv) { grid-template-columns: minmax(0,1fr); }
 button.player-link { font: 700 13px ui-monospace,Menlo,monospace; padding: 0; background: none; border: 0; color: var(--g1); cursor: pointer; }
 button.player-link:hover { text-decoration: underline; }
 #app [hidden] { display:none !important }
+@media(max-width:760px) {
+  main .grid { grid-template-columns: minmax(0,1fr); }
+  #lvl, .city { overflow-x: auto; }
+  .city, .cityh { min-width: 460px; }
+  .ctl .seg { min-width: 340px; }
+}
 button.pv-open,.tvh button.pv-open{display:inline-flex;align-items:center;gap:7px;background:linear-gradient(#ffe977,#ffbe38);color:#2b1b32;border:1px solid #ffe891;border-radius:9px;font:700 16px "Barlow Condensed",sans-serif;padding:7px 13px;box-shadow:0 3px #82421d;cursor:pointer;text-shadow:none;white-space:nowrap}
 .pv-open:before{content:"";width:14px;height:14px;background:linear-gradient(to top,#473050 42%,transparent 42%) 0 0/3px 100%,linear-gradient(to top,#473050 69%,transparent 69%) center/3px 100%,linear-gradient(#473050,#473050) right/3px 100%;background-repeat:no-repeat}
 html:has(#pv[open]),body:has(#pv[open]){overflow:hidden}
@@ -518,6 +524,8 @@ button.pv-open:focus-visible{outline:2px solid #fff;outline-offset:4px}
   .pa-ret .tbl th, .pa-ret .tbl td { padding: 7px 8px; }
   .pa-ret td + td { min-width: 68px; }
 }
+.pa-ret-long { float: right; margin: -4px 0 8px 12px; }
+@media(max-width:600px){.pa-ret-long{float:none; margin:0 0 8px}}
 /* ===== Dünya modu ===== */
 .glv{display:flex;flex-direction:column;height:100vh;height:100dvh;box-sizing:border-box}
 .glw{flex:1;min-height:0;display:grid;grid-template-columns:minmax(0,1.7fr) minmax(300px,1fr);gap:14px;margin-top:10px}
@@ -633,13 +641,13 @@ function cleanURL(changeView=false){
       for(const p of Object.values(viewParams))url.searchParams.delete(p);
       url.searchParams.set(viewParams[MODE],'');
     }
-    if(url.href!==location.href)history.replaceState(history.state,'',url.href);
+    if(url.href!==location.href)history.replaceState(history.state,'',url.href.replace(/([?&](?:tv|detay|dunya))=(?=&|#|$)/,'$1'));
   }catch{}
 }
 const iso=d=>{const x=new Date(d);return x.getFullYear()+'-'+String(x.getMonth()+1).padStart(2,'0')+'-'+String(x.getDate()).padStart(2,'0')};
 const todayIso=()=>iso(new Date()),addDays=(s,n)=>{const x=new Date(s+'T12:00:00');x.setDate(x.getDate()+n);return iso(x)};
 const PRESETS=[1,3,7,14,30,60,90];
-let RG={d:30};try{const r=JSON.parse(LS.get('range')||'null');if(r&&(PRESETS.includes(r.d)||(r.f&&r.t)))RG=r}catch(e){}
+let RG={d:60};try{const r=JSON.parse(LS.get('range')||'null');if(r&&(PRESETS.includes(r.d)||(r.f&&r.t)))RG=r}catch(e){}
 const rgDates=()=>RG.d?{f:addDays(todayIso(),-(RG.d-1)),t:todayIso()}:{f:RG.f,t:RG.t};
 const saveRG=()=>LS.set('range',JSON.stringify(RG));
 const params=new URLSearchParams(location.search);
@@ -732,7 +740,7 @@ function hourChart(el,h,opt){if(!el)return;opt=opt||{};el._hc=[h,opt];if(!h||!h.
     if(i%3===0)g+=`<text x="${(X+bw/2).toFixed(1)}" y="${H-6}" text-anchor="middle">${String(i).padStart(2,'0')}</text>`});
   if(!opt.all&&h.some(x=>x.my!=null))g+=`<path d="${h.map((x,i)=>(i?'L':'M')+(L+i*bw+bw/2).toFixed(1)+' '+y(x.my||0).toFixed(1)).join('')}" fill="none" stroke="${css('--s1')}" stroke-width="2.5" stroke-dasharray="6 4" stroke-linejoin="round"/>`;
   el.innerHTML=`<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="${esc(opt.label||'Saat saat')}">${g}</svg>`;
-  const lg=el.parentNode.querySelector('.legend');if(!lg&&!opt.all)el.insertAdjacentHTML('beforebegin',`<div class="legend"><span><i style="background:${css('--s4')}"></i>Bugün</span><span><i style="background:${css('--s3')}"></i>Şu anki saat</span><span><i style="background:${css('--s1')}"></i>Dün (kesik çizgi)</span></div>`)}
+  const lg=el.parentNode.querySelector('.legend');if(!lg&&!opt.all)el.insertAdjacentHTML('beforebegin',`<div class="legend"><span><i style="background:${css('--s4')}"></i>Bugün</span><span><i style="background:${css('--s3')}"></i>Panel saati</span><span><i style="background:${css('--s1')}"></i>Dün (kesik çizgi)</span></div>`)}
 addEventListener('resize',()=>{clearTimeout(window.__rz);window.__rz=setTimeout(()=>document.querySelectorAll('.hchart').forEach(el=>{if(el._hc)hourChart(el,...el._hc)}),150)});
 const kv=(label,v,cls)=>`<div><span>${label}</span><b class="${v===NA||v==null?'na':''}${cls?' '+cls:''}">${v==null?NA:v}</b></div>`;
 const tblEmpty=(cols,tx)=>`<tr><td colspan="${cols}" class="muted">${tx||'Henüz veri yok.'}</td></tr>`;
@@ -1057,6 +1065,7 @@ function completedReturn(R, n) {
 
 function returnsCard(R) {
   const cols = [1, 3, 7, 14, 30].map(n => returnCohorts(R, n));
+  const needsLonger = R.from && R.today && addDays(R.from, 30) >= R.today;
   const ratio = (x, y) => fmt(x) + ' / ' + fmt(y);
   const date = d => esc(dayLbl(d));
   const summary = col => {
@@ -1079,6 +1088,7 @@ function returnsCard(R) {
     `<tr><th scope="row">${day ? `<time datetime="${day}">${date(day)}</time>` : '—'}</th>
       <td>${fmt(R.coh[i].size)}</td>${cols.map(col => cell(col.rows[i])).join('')}</tr>`).join('');
   return `<section class="card pa-ret" aria-labelledby="pa-ret-title">
+    ${needsLonger ? '<button type="button" class="btn pa-ret-long" data-d="60" title="D30 için daha eski kurulumları da kapsayan son 60 günü göster">D30 için 60 günü aç</button>' : ''}
     <h2 id="pa-ret-title">Retention (geri dönme oranı)</h2>
     <p class="sub">İlk günden tam 1, 3, 7, 14 ve 30 gün sonra yeniden oynayanlar. Oranlar yalnızca tamamlanmış günleri kapsar.</p>
     <dl class="pa-ret-stats" aria-label="Tamamlanan günlerde dönen oyuncu ve kurulum sayıları">${cols.map(summary).join('')}</dl>
@@ -1187,7 +1197,7 @@ function flag(cc){
 function country(f){return esc(f.cc?ccName(f.cc):'Ülke bilinmiyor')}
 function identity(f){
   return (f.id?'<span class="nk">'+esc(f.id)+'</span>':'')+
-    (f.l&&f.k!=='lvl'?'<span class="lvp">'+esc(LVL(f.l))+'</span>':'');
+    (f.l&&f.k!=='lvl'&&f.k!=='stuck'?'<span class="lvp">'+esc(LVL(f.l))+'</span>':'');
 }
 function description(f){
   return FTX(f)+(f.k==='buy'&&f.usd!=null?' · <em>'+usd(f.usd)+'</em>':'');
@@ -1224,9 +1234,9 @@ function selectPin(q,center=false){
   schedule();
 }
 function pin(f,delay){
-  // A stable event key keeps the illustrative location unchanged across refreshes.
-  let hash=0;
-  for(let i=0;i<f.key.length;i++)hash=(Math.imul(hash,31)+f.key.charCodeAt(i))>>>0;
+  // Keep all events from one player at a single illustrative location within the country.
+  const anchor=f.id||f.key;let hash=0;
+  for(let i=0;i<anchor.length;i++)hash=(Math.imul(hash,31)+anchor.charCodeAt(i))>>>0;
   const ps=GL_PTS[f.cc],c=GL_CC[f.cc];
   const i=ps?.length?(hash%(ps.length/2))*2:0;
   const la=(ps?.length?ps[i]/10:c[0])*Math.PI/180,lo=(ps?.length?ps[i+1]/10:c[1])*Math.PI/180;
@@ -1258,7 +1268,12 @@ function refreshFeed(){
   GW.rows=new Map(rows.map(f=>[f.key,f]));
   if(GW.sel&&!GW.rows.has(GW.sel.f.key))selectPin(null);
   const fresh=f=>GW.seen!==null&&!GW.seen.has(f.key);
-  const mapped=rows.filter(f=>GL_CC[f.cc]).slice(0,10);
+  const placed=new Set();
+  const mapped=rows.filter(f=>{
+    const who=f.id||f.key;
+    if(!GL_CC[f.cc]||placed.has(who))return false;
+    placed.add(who);return true;
+  }).slice(0,10);
   const prev=new Map(GW.pins.map(q=>[q.f.key,q]));
   const first=GW.seen===null||!prev.size;
   const incoming=mapped.filter(f=>first||fresh(f));
@@ -1266,7 +1281,7 @@ function refreshFeed(){
   GW.pins=mapped.map(f=>prev.get(f.key)||pin(f,!GW.paused&&fresh(f)?(count++*.35):null));
   if(GW.sel&&!GW.pins.includes(GW.sel))GW.pins.push(GW.sel);
   if(!GW.paused){
-    for(const q of prev.values())if(!GW.pins.includes(q)&&GW.rows.has(q.f.key)&&q.dem==null)GW.pins.push(q);
+    for(const q of prev.values())if(!GW.pins.includes(q)&&GW.rows.has(q.f.key)&&q.dem==null&&!placed.has(q.f.id||q.f.key))GW.pins.push(q);
   }
   const pick=incoming.find(f=>f.k==='buy')||incoming[0];
   if(pick&&!GW.sel){
@@ -1408,9 +1423,14 @@ async function load(){if(!KEY)return gate();if(MODE!=='detail')return loadLive(t
     if(!$('main'))$('#app').innerHTML=`<div class="card gate"><h2>Bağlanılamadı</h2><p class="err">${esc(e.message||e)}</p><button class="btn" id="retry">Tekrar dene</button></div>`,$('#retry').onclick=load;
     else{const w=$('#loaderr');if(w){w.hidden=false;w.textContent='Son yenileme başarısız: '+(e.message||e)}}}
   finally{if(seq===rangeRequest)LOADING=false}}
+function dayMean(total,days){
+  if(num(total)==null||!days)return null;
+  const avg=total/days;
+  return Number(avg.toFixed(avg>=1?1:avg>=.01?2:3));
+}
 function render(R){const t=R.t,daily=R.daily,days=daily.map(d=>d.day),PL=perLbl(R),{f:RF,t:RT}=rgDates(),TD=todayIso(),y0=scrollY;
   const sumK=k=>daily.some(d=>d[k]!=null)?daily.reduce((a,d)=>a+(d[k]||0),0):null,ND=Math.max(1,daily.length||R.days||1);
-  const avgDau=sumK('dau')!=null?Math.round(sumK('dau')/ND):null;
+  const avgDau=dayMean(sumK('dau'),ND);
   const [d1,d7,d30]=[1,7,30].map(n=>completedReturn(R,n));
   $('#app').innerHTML=`<header class="dhdr"><div class="tvh">${GSW()}<h1>Panel</h1><span class="st dst">${PL}${R.days?` (${fmt(R.days)} gün)`:''} · oyuncunun yerel günü · ${new Date().toLocaleString('tr-TR',{hour:'2-digit',minute:'2-digit',day:'numeric',month:'short'})} itibarıyla</span><span class="clock" id="tvclk">${new Date().toLocaleTimeString('tr-TR',{hour:'2-digit',minute:'2-digit'})}</span>${modeSeg()}<button class="btn" id="tvfs" title="Tam ekran">⛶ Tam ekran</button></div>
     <div class="ctl"><div class="seg" role="group" aria-label="Hazır dönem">${PRESETS.map(d=>`<button data-d="${d}" aria-pressed="${RG.d===d}">${d} gün</button>`).join('')}</div>
@@ -1420,8 +1440,8 @@ function render(R){const t=R.t,daily=R.daily,days=daily.map(d=>d.day),PL=perLbl(
     <section class="tiles">
       <div class="tile"><button class="hq" data-h="inst" title="Nasıl hesaplanıyor?">?</button><span>Kurulum</span><b>${fmt(t.inst)}</b><em>toplam: ${fmt(t.instAll)}</em></div>
       <div class="tile"><button class="hq" data-h="act" title="Nasıl hesaplanıyor?">?</button><span>Aktif oyuncu</span><b>${fmt(t.act)}</b><em>günlük ort.: ${fmt(avgDau)}</em></div>
-      <div class="tile"><button class="hq" data-h="wins" title="Nasıl hesaplanıyor?">?</button><span>Geçilen bölüm</span><b>${fmt(t.wins)}</b><em>${t.winPlayers?'oyuncu başı: '+TRN((t.wins/t.winPlayers).toFixed(1)):'günlük ort.: '+(t.wins!=null?fmt(Math.round(t.wins/ND)):NA)}</em></div>
-      <div class="tile"><button class="hq" data-h="ses" title="Nasıl hesaplanıyor?">?</button><span>Oturum</span><b>${fmt(t.ses)}</b><em>günlük ort.: ${t.ses!=null?fmt(Math.round(t.ses/ND)):NA}</em></div>
+      <div class="tile"><button class="hq" data-h="wins" title="Nasıl hesaplanıyor?">?</button><span>Geçilen bölüm</span><b>${fmt(t.wins)}</b><em>${t.winPlayers?'oyuncu başı: '+TRN((t.wins/t.winPlayers).toFixed(1)):'günlük ort.: '+(t.wins!=null?fmt(dayMean(t.wins,ND)):NA)}</em></div>
+      <div class="tile"><button class="hq" data-h="ses" title="Nasıl hesaplanıyor?">?</button><span>Oturum</span><b>${fmt(t.ses)}</b><em>günlük ort.: ${t.ses!=null?fmt(dayMean(t.ses,ND)):NA}</em></div>
       <div class="tile"><button class="hq" data-h="d1" title="Nasıl hesaplanıyor?">?</button><span>D1 dönüş</span><b>${pctS(d1)}</b><em>D7 ${pctS(d7)} · D30 ${pctS(d30)}</em></div>
       <div class="tile"><button class="hq" data-h="buyers" title="Nasıl hesaplanıyor?">?</button><span>Satın alan</span><b>${fmt(t.buyers)}</b><em>${t.buyers!=null&&t.act?pctS(pct(t.buyers,t.act))+' aktiflerin':'dönemde satın alan oyuncu'}</em></div>
       <div class="tile"><button class="hq" data-h="rev" title="Nasıl hesaplanıyor?">?</button><span>Gelir</span><b>${usd(t.rev)}</b><em>ABD liste fiyatı</em></div>
@@ -1760,7 +1780,7 @@ const FEED_SEEN=new Set();let FEED_SEEDED=false,BUY_SEEN=null;
 function toast(icon,html,sub){if(FWOFF())return;let box=$('#nws');if(!box){box=document.createElement('div');box.id='nws';box.setAttribute('aria-live','polite');document.body.appendChild(box)}
   const el=document.createElement('div');el.className='nw';el.innerHTML=`<span class="ic">${icon}</span><span>${html}${sub?`<small>${sub}</small>`:''}</span>`;
   box.appendChild(el);while(box.children.length>4)box.firstChild.remove();requestAnimationFrame(()=>el.classList.add('on'));setTimeout(()=>{el.classList.remove('on');setTimeout(()=>el.remove(),300)},7000)}
-function watchFeed(j){const fresh=[];j.feed.forEach(x=>{const id=[x.at,x.k,x.id,x.l,x.c].join('|');if(FEED_SEEN.has(id))return;FEED_SEEN.add(id);if(FEED_SEEDED&&Date.now()-Date.parse(x.at)<5*6e4)fresh.push(x)});
+function watchFeed(j){const fresh=[];if(FEED_SEEN.size>1000){const recent=[...FEED_SEEN].slice(-300);FEED_SEEN.clear();recent.forEach(k=>FEED_SEEN.add(k))}j.feed.forEach(x=>{const id=[x.at,x.k,x.id,x.l,x.c].join('|');if(FEED_SEEN.has(id))return;FEED_SEEN.add(id);if(FEED_SEEDED&&Date.now()-Date.parse(x.at)<5*6e4)fresh.push(x)});
   const first=!FEED_SEEDED;FEED_SEEDED=true;if(first||!fresh.length)return;
   fresh.filter(x=>x.k==='new'||x.k==='city'||x.k==='seal').slice(0,3).forEach(x=>toast(x.k==='new'?'🆕':x.k==='city'?'🏙️':'🏅',FTX(x),esc(ccShort(x.cc))))}
 function checkNewBuys(r){const key=x=>x.at+'|'+x.p+'|'+x.id;if(!BUY_SEEN){BUY_SEEN=new Set(r.recent.map(key));return}
