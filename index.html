@@ -526,6 +526,51 @@ button.pv-open:focus-visible{outline:2px solid #fff;outline-offset:4px}
 }
 .pa-ret-long { float: right; margin: -4px 0 8px 12px; }
 @media(max-width:600px){.pa-ret-long{float:none; margin:0 0 8px}}
+.pa-growth { font-variant-numeric: tabular-nums; }
+.pa-growth .pa-switch { display:flex; flex-wrap:wrap; gap:6px; margin:14px 0; }
+.pa-switch button {
+  font:700 16px/1.1 "Barlow Condensed",sans-serif; border-radius:9px;
+  border:1px solid var(--line); color:var(--tx); background:#382d54; padding:9px 14px; cursor:pointer;
+}
+.pa-switch button:hover, .pa-switch button:focus-visible { border-color:var(--g1); }
+.pa-switch button[aria-pressed=true] { color:#261c32; background:linear-gradient(#ffe982,#f6b147); border-color:#ffcf61; }
+.pa-growth-wrap:focus-visible, .pa-switch button:focus-visible { outline:2px solid var(--g1); outline-offset:2px; }
+.pa-pair { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:20px; }
+.pa-growth h3 { font-size:18px; color:var(--g1); margin:14px 0 8px; }
+.pa-growth hr { border:0; border-top:1px solid var(--line); margin:22px 0 15px; }
+.pa-growth-kpi { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(200px,100%),1fr)); gap:10px; margin:14px 0; }
+.pa-growth-kpi>div {
+  background:linear-gradient(140deg,#352c53,#231f35); border-radius:11px;
+  border:1px solid var(--line); padding:12px 14px;
+}
+.pa-growth-kpi dt { color:var(--tx2); letter-spacing:.3px; font-weight:700; }
+.pa-growth-kpi dd { margin:6px 0 0; font:400 clamp(23px,2.4vw,30px)/1.1 "Lilita One",sans-serif; }
+.pa-growth small,.pa-foot { display:block; font:600 14px/1.3 "Barlow Condensed",sans-serif; color:var(--tx2); margin:4px 0 0; }
+.pa-growth-kpi small { color:#8fe6be; }
+.pa-foot { margin-top:10px; }
+.pa-growth-wrap { overflow:auto; border:1px solid var(--line); border-radius:9px; max-height:315px; }
+.pa-growth .tbl { border-collapse:separate; border-spacing:0; }
+.pa-growth .tbl th,.pa-growth .tbl td { padding:9px 12px; white-space:nowrap; text-align:right; }
+.pa-growth .tbl th:first-child { text-align:left; position:sticky; left:0; z-index:1; background:#2c2441; }
+.pa-growth .tbl thead th,.pa-growth .tbl thead th:first-child { position:sticky; top:0; background:#392f54; z-index:2; }
+.pa-growth .tbl thead th:first-child { z-index:3; }
+.pa-growth .tbl tbody th { color:var(--tx); font-size:15px; text-transform:none; letter-spacing:0; }
+.pa-growth .tbl .muted { text-align:left; white-space:normal; }
+.pa-track { display:inline-block; width:70px; height:6px; background:#56496f; border-radius:5px; margin-right:12px; vertical-align:middle; }
+.pa-track i { display:block; border-radius:5px; height:100%; background:#8cd9bd; }
+.range-head { display:flex; align-items:center; flex-wrap:wrap; gap:4px 16px; margin:0 0 -8px; font-size:15px; color:var(--tx2); }
+.range-head strong { color:var(--g1); font-size:18px; }
+#range-note:not([hidden]) { display:flex; align-items:center; flex-wrap:wrap; gap:8px 12px; color:var(--g1); font-size:15px; padding:8px 12px; background:#493128; border:1px solid #81552a; border-radius:10px; }
+#range-note button { margin-left:auto; font-size:14px; }
+@media(max-width:780px) {
+  .pa-growth.card { padding:12px; }
+  .pa-pair { grid-template-columns:minmax(0,1fr); gap:7px; }
+  .pa-growth .tbl th,.pa-growth .tbl td { padding:8px 10px; }
+  .pa-growth-kpi { grid-template-columns:repeat(2,minmax(0,1fr)); gap:6px; }
+  .pa-growth-kpi>div { padding:10px; }
+  .pa-growth-kpi small { font-size:13px; }
+  .pa-switch button { padding:8px 10px; }
+}
 /* ===== Dünya modu ===== */
 .glv{display:flex;flex-direction:column;height:100vh;height:100dvh;box-sizing:border-box}
 .glw{flex:1;min-height:0;display:grid;grid-template-columns:minmax(0,1.7fr) minmax(300px,1fr);gap:14px;margin-top:10px}
@@ -663,10 +708,10 @@ const LEVELS=150,PER_CITY=10;
 const cityOf=l=>Math.floor((l-1)/PER_CITY),inCity=l=>(l-1)%PER_CITY+1;
 const LVN=l=>{l=+l|0;return l>0&&l<=LEVELS?`${l}`:'?'};
 const LVL=l=>{l=+l|0;return l>0&&l<=LEVELS?`Bölüm ${l} · ${CITIES[cityOf(l)]} ${inCity(l)}`:l>0?`Bölüm ${l}`:NA};
-const PRODUCTS={'bagaj.captainkit':"Captain's Kit",'bagaj.radar3':'3 Radar Taraması','bagaj.radar10':'10 Radar Taraması','bagaj.radar25':'25 Radar Taraması','bagaj.rescue5':'5 Kurtarma Bileti','bagaj.goldfleet':'Gold Fleet'};
+const PRODUCTS={'bagaj.welcome':'Welcome Aboard','bagaj.flightpass':'Flight Pass · Northern Skies','bagaj.flightpass2':'Flight Pass · Jade Coast','bagaj.flightpass3':'Flight Pass · Neon Nights','bagaj.safe':'Captain’s Safe','bagaj.city':'City Celebration','bagaj.captainkit':"Captain's Kit",'bagaj.radar3':'3 Radar Taraması','bagaj.radar10':'10 Radar Taraması','bagaj.radar25':'25 Radar Taraması','bagaj.rescue5':'5 Kurtarma Bileti','bagaj.goldfleet':'Gold Fleet'};
 const PROD=(p,name)=>name||PRODUCTS[p]||p||'?';
 const SCREENS={title:'Açılış ekranı',route:'Rota haritası',play:'Tahta (oyun)',done:'Bölüm bitti ekranı',fail:'Takıldı ekranı',daily:'Günlük uçuş',fleet:'Filo',passport:'Pasaport',results:'Sonuçlar',
-  consent:'İzin kartı',settings:'Ayarlar',privacy:'Gizlilik',shop:'Mağaza',ad:'Reklam',background:'Arka plan',level:'Başka bölüm','?':'Bilinmiyor'};
+  consent:'İzin kartı',settings:'Ayarlar',privacy:'Gizlilik',shop:'Mağaza',airport:'Havalimanı',ad:'Reklam',background:'Arka plan',level:'Başka bölüm','?':'Bilinmiyor'};
 const SCR=w=>{if(w==null||w==='')return NA;const s=String(w),[a,b]=s.split(/[:/]/);return (SCREENS[a]||a)+(b?' · '+(SCREENS[b]||b):'')};
 const FUNNEL={install:'Kurulum',tap:'İlk dokunuş',takeoff:'İlk uçak kalktı',l1:'Bölüm 1 geçildi',l3:'Bölüm 3 geçildi',l5:'Bölüm 5 geçildi',
   l10:'Istanbul bitti (Bölüm 10)',l11:'Paris\'te ilk bölüm (11)',l20:'Paris bitti (Bölüm 20)',l30:'Cairo bitti (Bölüm 30)',l50:'Bölüm 50 (Amsterdam\'a kadar yarı yol)',l100:'Bölüm 100',l150:'Bölüm 150 (son)',
@@ -754,10 +799,10 @@ function normRange(j){const t=j.totals||{},T=j.tiles||{},S=j.shop||{};
   const daily=arr(j.daily).map(d=>({day:d.day,dau:num(d.dau),inst:num(d.installs),wins:num(d.matches),ses:num(d.sessions)}));
   const lv=arr(j.level_rows).map(x=>({l:num(x.l),reach:num(x.reached),tries:num(x.tries),won:num(x.won),wins:num(x.wins),winPct:num(x.win_pct),restarts:num(x.restarts),
     stuck:num(x.stuck),stuckU:num(x.stuck_u),winSec:num(x.win_sec),moves:num(x.moves),quit:num(x.quit),hard:!!x.hard})).filter(x=>x.l>=1&&x.l<=LEVELS);
-  const res=arr(S.results).map(x=>({p:x.product,r:x.result,n:num(x.n),u:num(x.u),usd:num(x.usd)})),prods={};
+  const res=arr(S.results).map(x=>({p:x.product,r:x.result,n:num(x.n),u:num(x.u),usd:num(x.usd)})),prods=Object.create(null);
   res.forEach(x=>{const p=prods[x.p]||(prods[x.p]={p:x.p,usd:null,cancel:null,pend:null,fail:null});const add=(k,v)=>{if(v!=null)p[k]=(p[k]||0)+v};
     if(['verified','ok','purchased','success'].includes(x.r)){add('usd',x.usd)}else if(x.r==='cancelled')add('cancel',x.n);else if(x.r==='pending'||x.r==='waiting')add('pend',x.n);else add('fail',x.n)});
-  return {from:j.from,to:j.to,today:j.today,days:num(j.days),
+  return {from:j.from,to:j.to,today:j.today,days:num(j.days),growth:j.growth,fetched:Date.now(),asOf:Date.parse(j.as_of)||Date.now(),
     t:{inst:num(T.installs),instAll:num(T.installs_total),act:num(T.active),wins:num(T.levels_won),winPlayers:num(t.players_period),ses:num(T.sessions),
        d1:num(T.d1),d7:num(T.d7),d30:num(T.d30),buyers:num(T.buyers),rev:num(T.revenue),playAvg:num(T.play_sec_avg),
        dau:num(t.dau),mau:num(t.mau)},
@@ -1103,6 +1148,154 @@ function returnsCard(R) {
   </section>`;
 }
 ;
+// Everything in this card belongs to the same authenticated analytics_range response.
+let growthView = 'route';
+const growthTabs = {
+  route: 'İlerleme', sales: 'Satın alma', rewards: 'Kurtarma', group: 'A/B deneyi',
+  country: 'Ülke', campaign: 'Kampanya'
+};
+function growthMoney(value, n = 1) {
+  if (num(value) == null || !num(n) || n < 0) return NA;
+  const gross = value / n;
+  return gross !== 0 && Math.abs(gross) < 0.00005 ? '&lt;0,0001 $'
+    : gross === 0 || Math.abs(gross) >= 1 ? usd(gross)
+    : '$' + gross.toLocaleString('tr-TR', { minimumFractionDigits: 2, maximumFractionDigits: 4 });
+}
+function growthDuration(sec) {
+  if (num(sec) == null) return NA;
+  if (sec < 90) return fmt(Math.round(sec)) + ' sn';
+  if (sec < 3600) return fmt(Math.round(sec / 60)) + ' dk';
+  return sec < 86400 ? TRN((sec / 3600).toFixed(1)) + ' sa' : TRN((sec / 86400).toFixed(1)) + ' gün';
+}
+function growthCard(R) {
+  const g = R.growth;
+  if (!g?.summary) return '<section class="card"><h2>Oyuncu yolculuğu</h2><p class="sub">İlk oturum, satın alma ve deney ölçümleri bu sunucu sürümünde henüz yok.</p></section>';
+  return `<section class="card pa-growth" aria-labelledby="growth-title">
+    <h2 id="growth-title">Oyuncu yolculuğu</h2>
+    <div class="pa-switch" role="group" aria-label="Yolculuk görünümü">
+      ${Object.entries(growthTabs).map(([key,label]) =>
+        `<button type="button" aria-pressed="${growthView === key}" data-growth="${key}">${label}</button>`).join('')}
+    </div>
+    <div id="growth-body">${growthSection(R, growthView)}</div>
+  </section>`;
+}
+function bindGrowth(R) {
+  const body = $('#growth-body');
+  if (!body) return;
+  const buttons = document.querySelectorAll('[data-growth]');
+  buttons.forEach(b => b.onclick = () => {
+    growthView = b.dataset.growth;
+    buttons.forEach(x => x.setAttribute('aria-pressed', String(x === b)));
+    body.innerHTML = growthSection(R, growthView);
+  });
+}
+function growthSection(R, view) {
+  const g = R.growth, s = g.summary, groups = arr(g.segments);
+  const all = groups.find(r => r.kind === 'all') || {};
+  const ratio = (a,b) => `${pctS(pct(a,b))}<small>${fmt(a)} / ${fmt(b)}</small>`;
+  const mini = (label, value, note) => `<div><dt>${label}</dt><dd>${value}<small>${note}</small></dd></div>`;
+  const strip = (...cells) => `<dl class="pa-growth-kpi">${cells.join('')}</dl>`;
+  const table = (heads, rows, empty) => `<div class="pa-growth-wrap" tabindex="0" role="region" aria-label="${growthTabs[view]} tablosu">
+    <table class="tbl"><thead><tr>${heads.map(h => `<th scope="col">${h}</th>`).join('')}</tr></thead>
+    <tbody>${rows.map(row => `<tr>${row.map((v,i) => i ? `<td>${v}</td>` : `<th scope="row">${v}</th>`).join('')}</tr>`).join('') || tblEmpty(heads.length, empty)}</tbody></table>
+  </div>`;
+  const note = s => `<p class="pa-foot">${s}</p>`;
+  const intro = s => `<p class="sub">${s}</p>`;
+  const cohort = `${esc(perLbl(R))} döneminde ilk kez görülen ${fmt(s.n)} kurulumun bugüne kadarki verileri.`
+    + (R.t.inst > s.n ? ' 13 aylık olay geçmişinin dışındaki kurulumlar bu analizden çıkarıldı.' : '');
+  const breakdown = (label, list, denominator, empty) => table([label,'Oyuncu','Oran'],
+    arr(list).map(x => [x.l ? 'Bölüm ' + fmt(x.l) : 'Bölüm bilgisi yok',fmt(x.n),pctS(pct(x.n,denominator))]), empty);
+
+  if (view === 'route') {
+    const gone = arr(g.last_route).reduce((n,x) => n + x.n,0);
+    return intro(cohort) + strip(
+      mini('İlk oturum',fmt(s.avg_wins),'farklı bölüm geçişi · ' + fmt(s.sessions) + ' oturum'),
+      mini('İlk 24 saatte B11',pctS(pct(all.l11,all.h24)), `${fmt(all.l11)} / ${fmt(all.h24)} · tam 24 saat`),
+      mini('48 saattir dönmedi',fmt(gone),'rota açmış kurulum'),
+      mini('Alıcı oranı',pctS(pct(s.buyers,s.n)), `${fmt(s.buyers)} / ${fmt(s.n)} kurulum`))
+      + `<div class="pa-pair"><div><h3>Bölümlere erişim</h3>`
+      + table(['Bölüm','Açan','Tüm kurulumlarda payı'], [4,8,11,20,30].map(l => {
+        const value = s['l' + l], rate = pct(value,s.n);
+        return ['Bölüm ' + l, fmt(value), `<span class="pa-track"><i style="width:${Math.max(0,Math.min(100,rate||0))}%"></i></span>${pctS(rate)}`];
+      })) + note('Her bölümde gerçek giriş sayılır. Atlanan bölümler sayılmaz. Tekrarlar ve günlük uçuşlar ilk oturum ortalamasına eklenmez.')
+      + '</div><div><h3>Son açılan bölüm</h3>'
+      + breakdown('Son rota',g.last_route,gone,'En az 48 saattir dönmeyen oyuncu yok.')
+      + note('48 saattir olay göndermeyen oyuncuların en son açtığı rota bölümü. Yüzdeler bu oyuncular içindeki payı gösterir.')
+      + '</div></div>'
+      + (arr(g.guidance).length ? '<hr><h3>İpucundan sonra ne oldu?</h3>'
+        + table(['Bölüm','İpucu görülen deneme','İşareti izleyen','Aynı denemede geçti'],
+          g.guidance.map(x=>['Bölüm '+fmt(x.l),fmt(x.seen),x.l === 28 ? 'Bölge ipucu' : ratio(x.followed,x.seen),ratio(x.won,x.seen)]))
+        + note('Seçili dönemde tüm oyuncular. Aynı denemedeki tekrarlar tek sayılır. Bu oranlar yardımın etkisini tek başına ölçmez.') : '');
+  }
+  if (view === 'sales') {
+    const value = day => mini('Kurulum başına D' + day,
+      growthMoney(all['iap' + day], all['base' + day]), `Mağaza · ${fmt(all['base' + day])} kurulum`);
+    return intro(cohort) + strip(
+      mini('İlk alışveriş',growthDuration(s.median_sec),'ilk görülmeden itibaren medyan süre'),
+      mini('Tekrar alan',pctS(pct(s.repeat,s.buyers)),`${fmt(s.repeat)} / ${fmt(s.buyers)} alıcı`),
+      value(7),value(30))
+      + '<div class="pa-pair"><div><h3>İlk doğrulanmış alışveriş</h3>'
+      + breakdown('Satın almada',g.first_levels,s.buyers,'Henüz doğrulanmış satış yok.')
+      + note('İlk kaydedilen satış kullanılır. Harita veya mağazada bölüm bilgisi bulunmayabilir.')
+      + '</div><div><h3>Kurulum başına birikimli gelir</h3>'
+      + table(['Pencere','Kurulum','Mağaza','Reklam','Birleşik'],[7,30].map(k => {
+        const n=all['base'+k], sale=all['iap'+k], ad=all['ad'+k];
+        return ['D0–D'+k,fmt(n),growthMoney(sale,n),growthMoney(ad,n),growthMoney(ad == null || sale == null ? null : sale + ad,n)];
+      }))
+      + note('Yalnızca son günü tamamlanmış kurulumlar. Mağazada ABD liste fiyatı kullanılır. Ölçülmüş USD reklam geliri yoksa reklam ve birleşik gelir boş kalır.')
+      + '</div></div><hr><h3>Seçili tarihlerde tüm oyuncuların işlemleri</h3>'
+      + strip(mini('Mağaza',usd(R.t.rev),'ABD liste fiyatı · brüt'),
+        mini('Reklam',growthMoney(g.ads?.usd),g.ads?.n ? fmt(g.ads.n) + ' USD değer kaydı' : 'Değer kaydı yok'))
+      + (g.ads?.unpriced ? note(`⚠ ${fmt(g.ads.unpriced)} satışın liste fiyatı eksik. Mağaza toplamı kısmi, etkilenen birikimli tutarlar boş.`) : '')
+      + table(['Ürün','Başlatan','Tamamlayan','Dönüşüm','Tüm alıcılar','Satış','Gelir'],
+        arr(g.products).map(r=>[esc(PROD(r.sku)),fmt(r.starters),fmt(r.converted),pctS(pct(r.converted,r.starters)),fmt(r.buyers),fmt(r.orders),usd(r.usd)]),
+        'Satın alma başlatılmadı.')
+      + note('Dönüşüm, satın almayı başlatıp aynı ürünü seçili dönemde doğrulayan oyuncuların başlatanlara oranı. Başlangıcı görülmeyen satışlar toplamda sayılır.');
+  }
+  if (view === 'rewards') {
+    return intro(`${esc(perLbl(R))} döneminde tüm oyuncular. Bilet kullanımı ve para ödeyerek satın alma ayrı ölçülür.`)
+      + table(['Yardım','Gören','Kullanan','Gösterim','Bilet kullanımı','Kabul oranı'],
+        arr(g.redemptions).map(x=>[esc(OFFERS[x.kind] || x.kind),fmt(x.viewers),fmt(x.users),fmt(x.shown),fmt(x.used),pctS(pct(x.used,x.shown))]),
+        'Bu dönemde kurtarma teklifi gösterilmedi.')
+      + note('Kabul oranı, bilet harcanan gösterimlerin tüm gösterimlere oranıdır. Harcama aynı kurulum ve gösterimle eşleştirilir. Eski sürümlerde aynı denemenin son uygun gösterimi kullanılır.')
+      + '<h3>Tekliften doğrulanmış alışverişe</h3>'
+      + table(['Teklif','Gören','Satın alan','Alıcı oranı'], R.shop.offers.map(o=>[esc(OFFERS[o.k]||o.k),fmt(o.u),fmt(o.ub),pctS(pct(o.ub,o.u))]),
+        'Bu dönemde teklif gösterilmedi.')
+      + note('Gösterimle aynı kimliği taşıyan doğrulanmış satın almalar, seçilen dönemin ertesi günü sonuna kadar izlenir.');
+  }
+
+  const by = view === 'group' ? 'pilot_v1' : view;
+  const rows = groups.filter(r => r.kind === by);
+  if (view === 'group') rows.sort((a,b)=>String(a.label).localeCompare(String(b.label)));
+  const title = row => {
+    if (view === 'group') return row.label === 'A' ? 'A · Videosuz' : 'B · Ödüllü video';
+    if (view === 'country') return /^[A-Z]{2}$/.test(row.label) ? esc(ccShort(row.label)) : 'Bilinmiyor';
+    return esc(row.label);
+  };
+  const annotation = {
+    group: `pilot_v1 · İlk oturumdaki atama esas alınır. ${fmt(s.unassigned)} atamasız kurulum hariç. İki grup oluşmadan kıyaslama yapılamaz.`,
+    country: 'Cihazın son bildirdiği bölge ayarı kullanılır. En fazla 40 bölge gösterilir.',
+    campaign: `İlk oturumdan doğrulanmış kampanya etiketi gelirse gösterilir. ${fmt(s.untagged)} kurulumda etiket yok. Kaynak tahmini yapılmaz.`
+  }[view];
+  return intro(cohort + ' ' + annotation)
+    + table([growthTabs[view],'Kurulum','24 saatte B11','D1','D7','Alıcı','D7 mağaza','D7 reklam','D30 mağaza','D30 reklam'], rows.map(x=>[
+      title(x),fmt(x.n),ratio(x.l11,x.h24),ratio(x.d1,x.base1),ratio(x.d7,x.base7),ratio(x.buyers,x.n),
+      growthMoney(x.iap7,x.base7),growthMoney(x.ad7,x.base7),growthMoney(x.iap30,x.base30),growthMoney(x.ad30,x.base30)
+    ]),view === 'campaign' ? 'Kampanya etiketi alınmadı.' : view === 'group' ? 'Atanmış ilk oturum bulunmuyor.' : 'Bölge verisi yok.')
+    + note('Gelir sütunları ilk günden ilgili güne kadar kurulum başına brüt USD tutarını gösterir. Yalnızca süresi dolmuş kurulumlar dahildir. Reklam ölçülmediyse tutar boş kalır.');
+}
+
+function scopeMessage(R, live, now = Date.now()) {
+  if (!R) return '';
+  const age = Math.max(0, Math.floor((now - R.fetched) / 60000));
+  if (age >= 3 || (live?.total != null && R.t.instAll != null && live.total !== R.t.instAll))
+    return `Dönem özeti ${age ? fmt(age) + ' dakika' : 'kısa süre'} önce güncellendi. Canlı sayaç daha yeni veriler içerebilir.`;
+  if (R.to < todayIso() || R.from > todayIso()) return 'Canlı şerit bugünü gösterir. Seçili tarih aralığı bugünü kapsamıyor.';
+  if (live?.neu > R.t.inst && R.t.inst != null)
+    return 'Canlı sayaç her cihazın kendi bugününü kullanır. Dönem özeti yalnızca seçili takvim tarihlerini kapsar.';
+  return '';
+}
+;
 /* Puzzle Airways · Dünya. Kara maskesi, ülke merkezleri ve ülke içindeki temsili noktalar. */
 ;(()=>{
 'use strict';
@@ -1412,7 +1605,7 @@ document.addEventListener('click',gswClose);document.addEventListener('keydown',
 /* =====================================================================================
    DETAYLI GÖRÜNÜM
    ===================================================================================== */
-let LAST=null,LOADING=false,rangeRequest=0;
+let LAST=null,LOADING=false,rangeRequest=0,stripRequest=0,stripShown=0;
 function perLbl(R){const f=R.from||(R.daily[0]||{}).day,t=R.to||R.today;if(!f||!t)return 'Seçili dönem';const y=f.slice(0,4)!==t.slice(0,4)||f.slice(0,4)!==String(new Date().getFullYear());
   const L=d=>new Date(d+'T00:00:00').toLocaleDateString('tr-TR',y?{day:'numeric',month:'short',year:'numeric'}:{day:'numeric',month:'short'});return f===t?L(f):L(f)+' – '+L(t)}
 async function load(){if(!KEY)return gate();if(MODE!=='detail')return loadLive(true);
@@ -1431,37 +1624,41 @@ function dayMean(total,days){
 function render(R){const t=R.t,daily=R.daily,days=daily.map(d=>d.day),PL=perLbl(R),{f:RF,t:RT}=rgDates(),TD=todayIso(),y0=scrollY;
   const sumK=k=>daily.some(d=>d[k]!=null)?daily.reduce((a,d)=>a+(d[k]||0),0):null,ND=Math.max(1,daily.length||R.days||1);
   const avgDau=dayMean(sumK('dau'),ND);
+  const asOf=new Date(R.asOf).toLocaleString('tr-TR',{hour:'2-digit',minute:'2-digit',day:'numeric',month:'short'});
   const [d1,d7,d30]=[1,7,30].map(n=>completedReturn(R,n));
-  $('#app').innerHTML=`<header class="dhdr"><div class="tvh">${GSW()}<h1>Panel</h1><span class="st dst">${PL}${R.days?` (${fmt(R.days)} gün)`:''} · oyuncunun yerel günü · ${new Date().toLocaleString('tr-TR',{hour:'2-digit',minute:'2-digit',day:'numeric',month:'short'})} itibarıyla</span><span class="clock" id="tvclk">${new Date().toLocaleTimeString('tr-TR',{hour:'2-digit',minute:'2-digit'})}</span>${modeSeg()}<button class="btn" id="tvfs" title="Tam ekran">⛶ Tam ekran</button></div>
+  $('#app').innerHTML=`<header class="dhdr"><div class="tvh">${GSW()}<h1>Panel</h1><span class="st dst">${PL}${R.days?` (${fmt(R.days)} gün)`:''} · oyuncunun yerel günü · ${asOf} itibarıyla</span><span class="clock" id="tvclk">${new Date().toLocaleTimeString('tr-TR',{hour:'2-digit',minute:'2-digit'})}</span>${modeSeg()}<button class="btn" id="tvfs" title="Tam ekran">⛶ Tam ekran</button></div>
     <div class="ctl"><div class="seg" role="group" aria-label="Hazır dönem">${PRESETS.map(d=>`<button data-d="${d}" aria-pressed="${RG.d===d}">${d} gün</button>`).join('')}</div>
       <form class="rng" id="rng" aria-label="Tarih aralığı"><label class="dbox"><span>Başlangıç</span><input type="date" id="rf" value="${RF}" max="${TD}"></label><label class="dbox"><span>Bitiş</span><input type="date" id="rt" value="${RT}" max="${TD}"></label><button class="btn pri" type="submit">Uygula</button></form><button class="btn" id="ref">Yenile</button><button class="btn" id="out" title="Şifreyi bu cihazdan sil">Çıkış</button></div></header>
   <main><p class="warn" id="loaderr" hidden></p>
     <div class="livestrip" id="lstrip" hidden></div>
+    <div id="range-note" hidden><span id="range-reason"></span><button type="button" class="btn" id="range-now">Dönemi yenile</button></div>
+    <div class="range-head"><strong>Seçili dönem · ${esc(PL)}</strong><span>Oyuncunun yerel günü · ${asOf} itibarıyla · 2 dakikada bir güncellenir</span></div>
     <section class="tiles">
-      <div class="tile"><button class="hq" data-h="inst" title="Nasıl hesaplanıyor?">?</button><span>Kurulum</span><b>${fmt(t.inst)}</b><em>toplam: ${fmt(t.instAll)}</em></div>
+      <div class="tile"><button class="hq" data-h="inst" title="Nasıl hesaplanıyor?">?</button><span>Yeni kurulum</span><b>${fmt(t.inst)}</b><em>toplam: ${fmt(t.instAll)}</em></div>
       <div class="tile"><button class="hq" data-h="act" title="Nasıl hesaplanıyor?">?</button><span>Aktif oyuncu</span><b>${fmt(t.act)}</b><em>günlük ort.: ${fmt(avgDau)}</em></div>
       <div class="tile"><button class="hq" data-h="wins" title="Nasıl hesaplanıyor?">?</button><span>Geçilen bölüm</span><b>${fmt(t.wins)}</b><em>${t.winPlayers?'oyuncu başı: '+TRN((t.wins/t.winPlayers).toFixed(1)):'günlük ort.: '+(t.wins!=null?fmt(dayMean(t.wins,ND)):NA)}</em></div>
       <div class="tile"><button class="hq" data-h="ses" title="Nasıl hesaplanıyor?">?</button><span>Oturum</span><b>${fmt(t.ses)}</b><em>günlük ort.: ${t.ses!=null?fmt(dayMean(t.ses,ND)):NA}</em></div>
       <div class="tile"><button class="hq" data-h="d1" title="Nasıl hesaplanıyor?">?</button><span>D1 dönüş</span><b>${pctS(d1)}</b><em>D7 ${pctS(d7)} · D30 ${pctS(d30)}</em></div>
       <div class="tile"><button class="hq" data-h="buyers" title="Nasıl hesaplanıyor?">?</button><span>Satın alan</span><b>${fmt(t.buyers)}</b><em>${t.buyers!=null&&t.act?pctS(pct(t.buyers,t.act))+' aktiflerin':'dönemde satın alan oyuncu'}</em></div>
-      <div class="tile"><button class="hq" data-h="rev" title="Nasıl hesaplanıyor?">?</button><span>Gelir</span><b>${usd(t.rev)}</b><em>ABD liste fiyatı</em></div>
+      <div class="tile"><button class="hq" data-h="rev" title="Nasıl hesaplanıyor?">?</button><span>Mağaza geliri</span><b>${usd(t.rev)}</b><em>ABD liste fiyatı</em></div>
       <div class="tile"><button class="hq" data-h="play" title="Nasıl hesaplanıyor?">?</button><span>Kişi başı süre</span><b>${mins(t.playAvg)}</b><em>${R.sess&&R.sess.pd?'oynanan gün başı: '+mins(R.sess.sec/R.sess.pd):'dönemde, aktif oyuncu başına'}</em></div>
     </section>
     <div class="revs" id="rgrev" hidden></div><div class="card buys" id="rgbuy" hidden></div>
     ${returnsCard(R)}
+    ${growthCard(R)}
     <section class="grid">
       <div class="card"><h2>Günlük oyuncu ve kurulum</h2><p class="sub">${PL} · aktif cihaz (DAU) ve yeni kurulum</p><div id="c1"></div></div>
       <div class="card"><h2>Günlük bölüm ve oturum</h2><p class="sub">${PL} · kazanılan bölüm ve başlayan oturum</p><div id="c2"></div></div>
     </section>
 
     <section class="grid">
-      <div class="card"><h2>Oyuncu hunisi</h2><p class="sub">Seçili dönemde ilk kez görülenlerden kaçı bu adıma ulaştı (o günden bu yana)</p><div id="c3"></div></div>
+      <div class="card"><h2>Oyuncu hunisi</h2><p class="sub">Dönemde başlayanların kazandığı en yüksek bölüm esas alınır. Atlanan bölümler de sayılabilir. Gerçek girişler Oyuncu yolculuğu sekmesindedir.</p><div id="c3"></div></div>
       <div class="card"><h2>Saatlere göre oyun</h2><p class="sub">${PL} · oyuncunun kendi yerel saatiyle, o saatte kazanılan bölüm · bildirim ve reklam saati seçmek için</p><div class="hchart" id="x3c" style="min-height:220px"></div></div>
     </section>
-    <section class="card" id="lvcard"><h2>Bölümler · 15 şehir, 150 bölüm</h2><p class="sub">${PL} · <b>ulaşan</b>: bölümü en az bir kez açan oyuncu · <b>geçen</b>: kazanan oyuncu (ulaşanların payı) · <b>yeniden</b>: yeniden başlatma sayısı · <b>takıldı</b>: hamle kalmadı ekranı · <b>burada bıraktı</b>: son oynadığı bölüm bu olan ve iki gündür dönmeyen oyuncu. Bir bölüme tıkla: ayrıntısı açılır.</p><div id="lvl"></div></section>
+    <section class="card" id="lvcard"><h2>Bölümler · 15 şehir, 150 bölüm</h2><p class="sub">${PL} · <b>ulaşan</b>: bölümü en az bir kez açan oyuncu · <b>geçen</b>: kazanan oyuncu (ulaşanların payı) · <b>yeniden</b>: yeniden başlatma sayısı · <b>takıldı</b>: hamle kalmadı ekranı · <b>burada bıraktı</b>: dönemde başlayıp en az iki gündür dönmeyen oyuncunun ulaştığı en yüksek bölüm. Bir bölüme tıkla: ayrıntısı açılır.</p><div id="lvl"></div></section>
     <section class="grid">
       <div class="card"><h2>Mağaza ve satın almalar</h2><p class="sub">${PL} · ürün başına satın alma sonucu · gelir ABD liste fiyatı üzerinden hesaplanır</p><div id="x4k"></div><div class="scroll" id="x4"></div></div>
-      <div class="card"><h2>Teklifler</h2><p class="sub">${PL} · oyunda gösterilen teklifler · "bastı" ve "aldı": aynı gösterimden başlayan satın alma ve doğrulanan satış</p><div class="scroll" id="x5"></div></div>
+      <div class="card"><h2>Teklifler</h2><p class="sub">${PL} · Aynı kurulumda gösterimle eşleşen satın alma başlangıçları ve doğrulanmış satışlar</p><div class="scroll" id="x5"></div></div>
     </section>
     <section class="grid">
       <div class="card"><h2>Yardım kullanımı</h2><p class="sub">${PL} · ampul, radar, ek göz, Kara Kutu, geri al ve özellikler · kullanan oyuncu, aktiflerin payı (kullanım sayısı)</p><div id="x6"></div></div>
@@ -1491,11 +1688,11 @@ function render(R){const t=R.t,daily=R.daily,days=daily.map(d=>d.day),PL=perLbl(
   const f0=(R.funnel.find(f=>f.k==='install')||R.funnel[0]||{}).n;
   hbars($('#c3'),R.funnel.map(f=>({k:FUNNEL[f.k]||esc(f.k),v:f.n,sm:f0?pctS(pct(f.n,f0)):''})),{max:f0||undefined});
   if(R.hours)hourChart($('#x3c'),R.hours,{all:1,unit:'bölüm',label:'Saat saat kazanılan bölüm'});else $('#x3c').innerHTML=EMPTY;
-  drawLevels(R);drawShop(R);drawRest(R);
+  drawLevels(R);drawShop(R);drawRest(R);bindGrowth(R);
   bindTop();
   document.querySelectorAll('[data-d]').forEach(b=>b.onclick=()=>{RG={d:+b.dataset.d};saveRG();load()});
   $('#rng').onsubmit=e=>{e.preventDefault();let f=$('#rf').value,t=$('#rt').value;if(!f||!t)return;if(f>t)[f,t]=[t,f];if(t>TD)t=TD;if(f>t)f=t;RG={f,t};saveRG();load()};
-  $('#ref').onclick=load;$('#out').onclick=()=>{dropKey();gate()};
+  $('#ref').onclick=load;$('#range-now').onclick=load;showRangeNote(R,null);$('#out').onclick=()=>{dropKey();gate()};
   $('#dayf').onsubmit=e=>{e.preventDefault();PDAY=$('#pday').value||null;playersDraw()};
   liveStrip();loadRev(true);playersDraw();
   if(Math.abs(scrollY-y0)>2)scrollTo(0,y0)}
@@ -1556,6 +1753,8 @@ async function openLevel(l){if(!(l>=1&&l<=LEVELS))return;let m=$('#lvm');if(!m){
   box.innerHTML=`<h3>${esc(LVL(l))}</h3><p class="sub">${perLbl({from:d.from,to:d.to,daily:[]})} · ${esc(d.city||CITIES[cityOf(l)])}</p>
     <div class="kv">${kv('Ulaşan oyuncu',fmt(N('reached')))}${kv('Geçen oyuncu',fmt(N('won')))}${kv('Geçme oranı',N('win_pct')!=null?pctS(Math.round(N('win_pct'))):NA)}${kv('İlk denemede geçen',fmt(N('first_try_won')))}
       ${kv('Deneme',fmt(N('tries')))}${kv('Kazanılan deneme',fmt(N('wins')))}${kv('Yeniden başlatma',fmt(N('restarts')))}${kv('Takıldı',fmt(N('stuck'))+(N('stuck_u')!=null?' <small style="font-size:.55em">('+fmt(N('stuck_u'))+' oyuncu)</small>':''))}
+      ${kv('Takılma / oyuncu',N('reached')&&N('stuck')!=null?fmt(dayMean(N('stuck'),N('reached'))):NA)}
+      ${kv('Başarısız tekrar / oyuncu',N('reached')&&N('failed_restarts')!=null?fmt(dayMean(N('failed_restarts'),N('reached'))):NA)}
       ${kv('Burada bıraktı',fmt(N('quit')))}${kv('Kazanma süresi ort.',secS(N('win_sec')))}${kv('Kazanma süresi ortanca',secS(N('win_sec_med')))}${kv('Ort. hamle',R2(N('moves')))}${kv('Ort. geri al',R2(N('undos')))}</div>
     <div class="grid" style="gap:12px"><div><h4>Deneme sonucu</h4><div id="lv_o"></div></div><div><h4>Takılma nedeni</h4><div id="lv_s"></div></div></div>
     <div class="grid" style="gap:12px"><div><h4>Yıldız</h4><div id="lv_st"></div></div><div><h4>Kullanılan yardım</h4><div id="lv_h"></div></div></div>
@@ -1631,7 +1830,7 @@ async function loadRev(force){
     }
     if(!el||el!==$('#rgrev'))return;
     renderBuys(r);const last=r.recent[0];
-    el.innerHTML=`<span class="rh">💰 Gelir</span><span class="rv">Bugün<b>${usd(r.today)}</b><i>${fmt(r.todayN)} satış</i></span><span class="rv">Dün<b>${usd(r.y)}</b></span><span class="rv">7 gün<b>${usd(r.d7)}</b></span><span class="rv">30 gün<b>${usd(r.d30)}</b></span><span class="rv">Toplam<b>${usd(r.total)}</b><i>${fmt(r.totalN)} satış · ${fmt(r.buyers)} alıcı${r.refunds?` · ${fmt(r.refunds)} iade`:''}</i></span>${last?`<span class="rl">Son: ${esc(PROD(last.p))} · ${usd(last.usd)} · ${esc(ccShort(last.cc))} · ${BUYT(last.at)}</span>`:'<span class="rl">Henüz satış yok</span>'}`;
+    el.innerHTML=`<span class="rh">💰 Mağaza</span><span class="rv">Bugün<b>${usd(r.today)}</b><i>${fmt(r.todayN)} satış</i></span><span class="rv">Dün<b>${usd(r.y)}</b></span><span class="rv">7 gün<b>${usd(r.d7)}</b></span><span class="rv">30 gün<b>${usd(r.d30)}</b></span><span class="rv">Toplam<b>${usd(r.total)}</b><i>${fmt(r.totalN)} satış · ${fmt(r.buyers)} alıcı${r.refunds?` · ${fmt(r.refunds)} iade`:''}</i></span>${last?`<span class="rl">Son: ${esc(PROD(last.p))} · ${usd(last.usd)} · ${esc(ccShort(last.cc))} · ${BUYT(last.at)}</span>`:'<span class="rl">Henüz satış yok</span>'}`;
     el.hidden=false;
   }catch(e){
     if(view!==viewVersion||request!==revRequest)return;
@@ -1644,21 +1843,30 @@ async function loadRev(force){
 }
 function renderBuys(r){const el=$('#rgbuy');if(!el)return;const L=r.recent;
   if(!L.length){el.innerHTML='<h2>🛒 Son satın almalar</h2><p class="sub">Henüz doğrulanmış bir satın alma yok.</p>';el.hidden=false;return}
-  el.innerHTML=`<h2>🛒 Son satın almalar</h2><p class="sub">En yeni en üstte · son ${fmt(L.length)} satış · tutar ABD liste fiyatı, mağaza payı öncesi · oyuncu: kurulum kimliğinin kısa özeti · bölüm: satın aldığı andaki</p>
+  el.innerHTML=`<h2>🛒 Son satın almalar</h2><p class="sub">En yeni en üstte · son ${fmt(L.length)} satış · tutar ABD liste fiyatı, mağaza payı öncesi · oyuncu: kurulum kimliğinin kısa özeti · bölüm bilgisi yoksa ulaşılan en yüksek bölüm gösterilir</p>
   <div class="scroll bscr" style="max-height:262px"><table class="tbl"><thead><tr><th>Zaman</th><th style="text-align:left">Oyuncu</th><th style="text-align:left">Ülke</th><th style="text-align:left">Paket</th><th>Bölüm</th><th style="text-align:left">Cihaz · sürüm</th><th>Tutar</th></tr></thead><tbody>${L.map(x=>`<tr>
     <td>${BUYT(x.at)}</td><td class="nm">${playerLink(x.id)}</td><td class="cc">${ccCell(x.cc)}</td>
     <td class="pk"><span class="bpk">${esc(PROD(x.p))}</span></td><td>${x.l!=null?`<span title="${esc(LVL(x.l))}">${x.l}</span>`:NA}</td><td style="text-align:left">${esc(x.m&&x.m!=='?'?devName(x.m):'Bilinmiyor')}${x.v?' · '+esc(x.v):''}</td><td class="am"><b>${usd(x.usd)}</b></td></tr>`).join('')}</tbody></table></div>`;el.hidden=false}
 
 /* ---------- canlı şerit (Detaylı) ---------- */
-async function liveStrip(){const el=$('#lstrip');if(!el||!KEY)return;try{const j=normLive(await rpc('analytics_live'));if(el!==$('#lstrip'))return;
-  el.innerHTML=`<i class="dot"></i><span>Şu an oyunda</span><b>${fmt(j.online)}</b><span style="margin-left:14px">Bugün oynayan</span><b>${fmt(j.dau)}</b><span style="margin-left:14px">Bugün yeni</span><b>${fmt(j.neu)}</b><span style="margin-left:14px">Bugün geçilen bölüm</span><b>${fmt(j.wins)}</b><span class="muted" style="margin-left:auto">CANLI · 5 sn · ${new Date().toLocaleTimeString('tr-TR',{hour:'2-digit',minute:'2-digit',second:'2-digit'})}</span>`;el.hidden=false;watchFeed(j)}
-  catch(e){if(el!==$('#lstrip'))return;if(badKey(e)){dropKey();return gate('Şifre yanlış.')}el.hidden=true}}
+function showRangeNote(R,j){
+  const el=$('#range-note');if(!el)return;
+  const message=scopeMessage(R,j);$('#range-reason').textContent=message;el.hidden=!message;
+}
+async function liveStrip(){const el=$('#lstrip');if(!el||!KEY)return;const seq=++stripRequest;
+  try{const j=normLive(await rpc('analytics_live'));if(seq<stripShown||el!==$('#lstrip'))return;stripShown=seq;showRangeNote(LAST,j);
+  el.innerHTML=`<i class="dot"></i><span>Şu an oyunda</span><b>${fmt(j.online)}</b><span style="margin-left:14px">Bugün oynayan</span><b>${fmt(j.dau)}</b><span style="margin-left:14px" title="Her cihazın bugünü. Aşağıdaki başlangıç ve bitiş tarihleri bu şeridi değiştirmez.">Bugün yeni</span><b>${fmt(j.neu)}</b><span style="margin-left:14px">Bugün geçilen bölüm</span><b>${fmt(j.wins)}</b><span class="muted" style="margin-left:auto">CANLI · Yerel bugün · 5 sn · ${new Date().toLocaleTimeString('tr-TR',{hour:'2-digit',minute:'2-digit',second:'2-digit'})}</span>`;el.hidden=false;watchFeed(j)}
+  catch(e){if(seq<stripShown||el!==$('#lstrip'))return;stripShown=seq;showRangeNote(LAST,null);if(badKey(e)){dropKey();return gate('Şifre yanlış.')}el.hidden=true}}
 
 /* =====================================================================================
    BASİT VE DÜNYA · 15 saniyede bir yenilenir.
    ===================================================================================== */
 let WL=null;async function wake(on){try{if(on&&'wakeLock' in navigator&&!WL){WL=await navigator.wakeLock.request('screen');WL.addEventListener('release',()=>{WL=null})}else if(!on&&WL){await WL.release();WL=null}}catch(e){}}
-document.addEventListener('visibilitychange',()=>{if(!document.hidden&&MODE!=='detail'&&KEY){wake(true);loadLive(true)}});
+document.addEventListener('visibilitychange',()=>{
+  if(document.hidden||!KEY)return;
+  if(MODE!=='detail'){wake(true);loadLive(true);return}
+  if(LAST&&$('main')){liveStrip();refreshRangeIfDue()}
+});
 let FIT_T=0;function fitBig(){clearTimeout(FIT_T);FIT_T=setTimeout(()=>{const bs=[...document.querySelectorAll('.big .bt b')];if(!bs.length)return;bs.forEach(b=>b.style.fontSize='');
   const base=parseFloat(getComputedStyle(bs[0]).fontSize);let k=1;bs.forEach(b=>{const w=b.clientWidth,sw=b.scrollWidth;if(w&&sw>w)k=Math.min(k,w/sw)});
   if(k<1){const px=Math.floor(base*k*0.97);bs.forEach(b=>b.style.fontSize=px+'px')}},30)}
@@ -1819,12 +2027,18 @@ document.addEventListener('click',e=>{const q=e.target.closest('.hq');if(!q)retu
 /* ---------- zamanlayıcılar ---------- */
 let TIMERS=[];
 function stopTimers(){TIMERS.forEach(clearInterval);TIMERS=[]}
+function refreshRangeIfDue(){
+  if(!KEY||document.hidden||LOADING||MODE!=='detail'||!$('main')||!LAST)return;
+  const a=document.activeElement;if(a&&/^(INPUT|SELECT|TEXTAREA)$/.test(a.tagName))return;
+  if($('#lvm.on')||document.querySelector('dialog[open],#hqm.on'))return;
+  if(Date.now()-LAST.fetched>=120000||(RG.d&&todayIso()!==LAST.to))load();
+}
 function startTimers(){stopTimers();
   TIMERS.push(setInterval(()=>{const c=$('#tvclk');if(c)c.textContent=new Date().toLocaleTimeString('tr-TR',{hour:'2-digit',minute:'2-digit'});if(MODE!=='detail')stamp()},1000));
   TIMERS.push(setInterval(()=>{if(!KEY||document.hidden||MODE!=='detail')return;liveStrip()},5000));
   TIMERS.push(setInterval(()=>{if(!KEY||document.hidden||MODE==='detail')return;loadLive()},15000));
   TIMERS.push(setInterval(()=>{if(!KEY||document.hidden||MODE!=='detail')return;loadRev()},30000));
-  TIMERS.push(setInterval(()=>{if(!KEY||document.hidden||LOADING||MODE!=='detail'||!$('main'))return;const a=document.activeElement;if(a&&/^(INPUT|SELECT|TEXTAREA)$/.test(a.tagName))return;if($('#lvm.on')||document.querySelector('dialog[open],#hqm.on'))return;load()},120000))}
+  TIMERS.push(setInterval(refreshRangeIfDue,15000))}
 function start(){startTimers();wake(MODE!=='detail');load()}
 if(KEY)start();else gate();
 </script>
