@@ -641,14 +641,18 @@ button.pv-open:focus-visible{outline:2px solid #fff;outline-offset:4px}
 @media(prefers-reduced-motion:reduce){
   .glv .feed li,.glv .dot,.glv .glrev *{animation:none!important;transition:none!important}
 }
-#downloads .dlHead { display:flex; align-items:center; flex-wrap:wrap; gap:10px }
-#downloads h2 { margin:0 auto 0 0 }
-#downloads label { cursor:pointer }
-#downloads .scroll { max-height:280px;overflow:auto }
+#appleSummary { margin: 0 0 clamp(10px,1vw,18px); padding: 10px 16px; background: #211c33; border-radius: 12px; border: 1px solid var(--line) }
+.dlHead, .dlFirst { display:flex; align-items:center; flex-wrap:wrap; gap:8px 14px }
+.dlFirst { color:var(--tx); font-size:18px; font-weight:700 }
+.dlFirst b { color:var(--s1); font:400 30px/1 "Lilita One", Impact, sans-serif }
+.dlDates { flex:1 1 260px; line-height:1.3; font-size:15px }
+.dlDates span { display:block; color:var(--tx2); font-size:14px }
+.dlHead label { cursor:pointer }
+#downloads .scroll { max-height:280px;overflow:auto; margin-top:10px }
 #downloads td:not(:first-child),#downloads th:not(:first-child) { text-align:right }
 #downloads td:nth-child(2) { color:var(--s1);font-weight:700 }
 #downloads td:nth-child(5) { color:var(--s3);font-weight:700 }
-#downloads .sub { margin:10px 0 4px;line-height:1.45 }
+#downloads .sub,#appleSummary .sub { margin:8px 0 0;line-height:1.4 }
 .tv.data-stale .big,.tv.data-stale .tvrow {opacity:.52}
 .kv b.na{color:var(--tx3)}
 .errtbl td:first-child{white-space:normal}
@@ -661,7 +665,7 @@ button.pv-open:focus-visible{outline:2px solid #fff;outline-offset:4px}
 'use strict';
 /* =====================================================================================
    Puzzle Airways · ekip paneli. Dead End Garage panelinin görünümü ve düzeniyle.
-   Her sayı sunucudan gelir (analytics_range / live / revenue / recent / players / level).
+   Oyun ölçümleri sunucudan, Apple indirmeleri bu tarayıcıdaki doğrulanmış JSON raporundan gelir.
    Sunucu bir sayıyı vermiyorsa "—" yazılır; 0 yalnız sunucu 0 dediğinde görünür.
    ===================================================================================== */
 const SB_URL="https://hjyxyozvtyhabztrrbng.supabase.co",SB_KEY="sb_publishable_CH2YBrtxD-aryZVkAyIYnA_P_S4-ggq";
@@ -762,6 +766,7 @@ async function rpc(fn,b){const H={apikey:SB_KEY,Authorization:'Bearer '+SB_KEY,'
   if((fn==='analytics_live' && !['online','dau','new','matches','total'].every(k=>Number.isSafeInteger(j?.[k]) && j[k]>=0)) || j?.demo || (j?.scope!=null && j.scope!==SCOPE))throw new Error('Canlı veriler doğrulanamadı.');
   if(fn==='analytics_range' && (!Array.isArray(j?.daily)||!Number.isSafeInteger(j?.tiles?.installs)||j.tiles.installs<0))
     throw new Error('Detay verileri doğrulanamadı.');
+  if((fn==='analytics_recent'||fn==='analytics_players') && (!Array.isArray(j)||j.some(x=>!x||typeof x.h!=='string'||!x.h)))throw Error('Oyuncu listesi doğrulanamadı.');
   return Array.isArray(j)?j.filter(x=>x&&!x.test):j}
 const badKey=e=>!!e&&(/bad_key|wrong key|invalid key/i.test(e.body||'')||e.status===401);
 const missing=e=>!!e&&(e.status===404||/PGRST202|Could not find the function/.test(e.body||''));
@@ -1522,10 +1527,10 @@ function buildGlobe(){
     <section class="glw">
       <div class="glL">
         <div class="glrev"><span>Bugün satış</span><b id="g_rev">–</b><em id="g_reve">&nbsp;</em>
-          <div class="glk"><div><span><i class="dot"></i>Şu an oyunda</span><b id="g_on">–</b></div><div><span>Bugün oynayan</span><b id="g_dau">–</b></div><div><span>Bugün yeni</span><b id="g_new">–</b></div><div><span>Bugün geçilen bölüm</span><b id="g_mat">–</b></div></div></div>
+          <div class="glk"><div><span><i class="dot"></i>Son 2,5 dk</span><b id="g_on">–</b></div><div><span>Bugün aktif</span><b id="g_dau">–</b></div><div><span>Bugün ilk ölçüm</span><b id="g_new">–</b></div><div><span>Bugün geçilen bölüm</span><b id="g_mat">–</b></div></div></div>
         <button type="button" class="glpause" id="glpause" aria-controls="glcv"></button>
         <canvas id="glcv" role="img" aria-label="Son oyun olaylarının ülkelere göre dağılımı. Ayrıntılar olay listesinde."></canvas><div class="gltip" id="gltip" aria-live="polite" hidden></div>
-        <div class="glleg"><span><i style="background:${GL_COL.buy}"></i>Satın alma</span><span><i style="background:${GL_COL.new}"></i>Yeni oyuncu</span><span><i style="background:${GL_COL.lvl}"></i>Bölüm</span><span><i style="background:${GL_COL.open}"></i>Oyuna giriş</span><span><i style="background:${GL_COL.def}"></i>Diğer</span></div>
+        <div class="glleg"><span><i style="background:${GL_COL.buy}"></i>Satın alma</span><span><i style="background:${GL_COL.new}"></i>İlk ölçüm</span><span><i style="background:${GL_COL.lvl}"></i>Bölüm</span><span><i style="background:${GL_COL.open}"></i>Oyuna giriş</span><span><i style="background:${GL_COL.def}"></i>Diğer</span></div>
       </div>
       <div class="glR"><h3 id="gltitle"><i class="dot"></i>Son olaylar</h3><ul class="feed" id="glfeed" tabindex="0" aria-labelledby="gltitle"><li class="glempty">Olaylar yükleniyor…</li></ul>
         <p class="glnote">İşaretler cihazın bölge ayarına göre ülkeyi gösterir. Konumlar temsilidir.</p></div>
@@ -1575,12 +1580,13 @@ Object.assign(window,{buildGlobe,renderGlobe,updateGlobeRevenue,stopGlobe});
 ;
 // Public panel code must never include private Apple metrics, account keys or signed links.
 // A single report replaces its previous snapshot. Consecutive Apple files overlap.
+const appleDay = s => typeof s==='string' && /^\d{4}-\d\d-\d\d$/.test(s) && addDays(s,0)===s;
+const appleDate = s => appleDay(s) ? s.split('-').reverse().join('.') : NA;
 function appleSnapshot(report) {
-  const valid = s => typeof s==='string' && /^\d{4}-\d\d-\d\d$/.test(s) && addDays(s,0)===s;
-  if (report?.app!=='6847869945' || !valid(report.processed) || !report.days || !Object.keys(report.days).length) throw Error('Puzzle Airways raporu bekleniyor.');
+  if (report?.app!=='6847869945' || !appleDay(report.processed) || !report.days || !Object.keys(report.days).length) throw Error('Puzzle Airways raporu bekleniyor.');
   const days = {};
   for (const [key, counts] of Object.entries(report.days)) {
-    if (!valid(key) || key>report.processed || !Array.isArray(counts) || counts.length!==3 || counts.some(n=>!Number.isSafeInteger(n)||n<0)) throw Error('Geçersiz günlük indirme verisi.');
+    if (!appleDay(key) || key>report.processed || !Array.isArray(counts) || counts.length!==3 || counts.some(n=>!Number.isSafeInteger(n)||n<0)) throw Error('Geçersiz günlük indirme verisi.');
     days[key]=counts;
   }
   return {app:report.app,processed:report.processed,days};
@@ -1588,37 +1594,69 @@ function appleSnapshot(report) {
 function savedApple(){
   try{return appleSnapshot(JSON.parse(LS.get('apple104')))}catch{return null}
 }
+// Apple supplies dated rows. Neither a missing file nor a day missing inside a file is a zero.
+function appleCoverage(report,from,to) {
+  if(!appleDay(from)||!appleDay(to)||from>to)return null;
+  const expected=1+(Date.parse(to)-Date.parse(from))/86400000;
+  const dates=Object.keys(report?.days||{}).filter(day=>day>=from&&day<=to);
+  const first=dates.reduce((sum,day)=>sum+report.days[day][0],0);
+  return {count:dates.length,expected,first:dates.length===expected&&Number.isSafeInteger(first)?first:null};
+}
 function appleRows(R,report) {
-  return R.daily.slice().reverse().filter(d=>d.inst || d.dau || report?.days[d.day] || d.day===R.to).map(d=>{
-    const a=report?.days[d.day];
-    return [d.day,a?.[0]??null,a?.[1]??null,a?.[2]??null,d.inst,d.dau];
+  const byDay=new Map(R.daily.filter(d=>appleDay(d.day)).map(d=>[d.day,d]));
+  // A gap in game telemetry must not hide a day that Apple reported.
+  for(const day of Object.keys(report?.days||{})){
+    if(day>=R.from && day<=R.to && !byDay.has(day))byDay.set(day,{});
+  }
+  return [...byDay.keys()].sort().reverse().map(day=>{
+    const a=report?.days[day],d=byDay.get(day);
+    return [day,a?.[0]??null,a?.[1]??null,a?.[2]??null,d.inst??null,d.dau??null];
   });
 }
-function showDownloads(R){
-  const host=$('#downloads'); if(!host)return;
-  const report=savedApple(), rows=appleRows(R,report);
-  const date=s=>s.split('-').reverse().join('.');
-  const last=report && Object.keys(report.days).sort().at(-1);
-  host.innerHTML='<div class="dlHead"><h2>App Store ve oyun analizi</h2>'+
+function appleSummary(report,R){
+  const dates=Object.keys(report?.days||{}).sort(),last=dates.at(-1);
+  const scope=R?appleCoverage(report,R.from,R.to):appleCoverage(report,dates[0],last);
+  const count=R?scope?.first:report?.days[last][0];
+  const label=R?'Seçili dönemde ilk indirme':'İlk indirme';
+  const period=R?appleDate(R.from)+' – '+appleDate(R.to):last?'Son rapor günü · '+appleDate(last):'Son rapor günü bekleniyor';
+  let status='Bu tarayıcıda geçerli Apple raporu yok.';
+  if(report&&scope){
+    const span=R?'Seçili dönem':appleDate(dates[0])+' – '+appleDate(last);
+    status=span+' · '+fmt(scope.count)+'/'+fmt(scope.expected)+' gün';
+    if(R)status+=(scope.count<scope.expected?' · Eksik gün var, toplam hesaplanmadı':'')+' · Son Apple günü '+appleDate(last);
+    status+=' · İşleme '+appleDate(report.processed);
+  }
+  return '<div class="dlHead"><div class="dlFirst"><span>App Store · '+label+'</span><b>'+fmt(count)+'</b></div>'+
+    '<div class="dlDates"><strong>'+period+'</strong><span id="dlStatus" role="status">'+status+'</span></div>'+
     '<label class="btn">Apple raporu yükle<input type="file" accept=".json" id="appleFile" hidden></label>'+
-    (report?'<button class="btn" id="clearApple">Raporu kaldır</button>':'')+'</div>'+
-    '<p class="sub" id="dlStatus" role="status">'+(report?'Son Apple günü '+date(last)+' · İşleme tarihi '+date(report.processed)+' · Bu tarayıcıya kaydedildi.':'Apple raporu bekleniyor. İndirme sütunları rapor gelene kadar boş kalır.')+'</p>'+
+    (report?'<button class="btn" id="clearApple">Raporu kaldır</button>':'')+'</div>';
+}
+function showDownloads(R){
+  const host=$(R?'#downloads':'#appleSummary'); if(!host)return;
+  const report=savedApple();
+  host.innerHTML=appleSummary(report,R)+(R?
     '<div class="scroll"><table><thead><tr><th>Gün</th><th>İlk indirme</th><th>Yeniden indirme</th><th>Güncelleme</th><th>İlk ölçüm</th><th>Ölçülen aktif</th></tr></thead><tbody>'+
-    (rows.map(([day,...values])=>'<tr><td>'+esc(date(day))+'</td>'+values.map(v=>'<td>'+fmt(v)+'</td>').join('')+'</tr>').join('')||tblEmpty(6))+
-    '</tbody></table></div><p class="sub">İlk üç sütun Apple verisidir. Son iki sütun oyun analizi açık olan cihazları oyuncunun yerel gününe göre sayar. Yeni izin dönemi yeni bir ölçüm kimliği oluşturabilir. Tarihler ve kapsam farklı olduğundan bu sayılar izin oranı vermez. — veri yok, 0 raporlanan sıfır.</p>'+
-    '<p class="sub">Ölçülen sürümler · '+(R.ver.map(v=>esc(v.v)+' · '+fmt(v.n)).join(' &nbsp; / &nbsp; ')||'Kayıt yok')+'</p>';
+    (appleRows(R,report).map(([day,...values])=>'<tr><td>'+appleDate(day)+'</td>'+values.map(v=>'<td>'+fmt(v)+'</td>').join('')+'</tr>').join('')||tblEmpty(6))+
+    '</tbody></table></div><p class="sub">İlk üç sayı Apple raporundan gelir. Son iki sayı, oyun analizi açıkken ölçülen kimlikleri oyuncunun yerel gününe göre sayar. Yeni izin dönemi yeni bir ölçüm kimliği oluşturabilir. Bu sayılardan izin oranı çıkarılamaz. Çizgi (—) veri eksikliğini, 0 raporlanan sıfırı gösterir.</p>'+
+    '<p class="sub">Ölçülen sürümler · '+(R.ver.map(v=>esc(v.v)+' · '+fmt(v.n)).join(' &nbsp; / &nbsp; ')||'Kayıt yok')+'</p>':
+    '<p class="sub">Oyun analizi kapalıysa cihaz aşağıdaki sayaçlarda görünmez. İlk ölçüm, bir ölçüm kimliğinden gelen ilk veridir. Çevrimiçi sayısı son 2,5 dakikadaki olaylara dayanır.</p>');
   if(report)$('#clearApple').onclick=()=>{LS.del('apple104');showDownloads(R)};
-  $('#appleFile').onchange=async e=>{
+  const input=$('#appleFile');
+  input.onchange=async e=>{
     const file=e.target.files[0]; if(!file)return;
     try{
       if(file.size>2000000)throw Error();
       const next=appleSnapshot(JSON.parse(await file.text()));
-      if(host!==$('#downloads'))return;
-      if(report && report.processed>next.processed)throw Error();
+      if(input!==$('#appleFile'))return;
+      if(savedApple()?.processed>next.processed)throw Error();
       const value=JSON.stringify(next);LS.set('apple104',value);
       if(LS.get('apple104')!==value)throw Error();
       showDownloads(R)
-    }catch{if(host===$('#downloads'))$('#dlStatus').textContent='Yükleme başarısız. Puzzle Airways için güncel Apple JSON raporunu seçin ve tarayıcı depolamasını kontrol edin.'}
+    }catch{
+      if(input!==$('#appleFile'))return;
+      input.value='';
+      $('#dlStatus').textContent='Yükleme başarısız. '+(report?'Önceki rapor korundu. ':'')+'Puzzle Airways için güncel Apple JSON raporunu seçin ve tarayıcı depolamasını kontrol edin.';
+    }
   };
 }
 const FWOFF=()=>LS.get('fwOff')==='1';
@@ -1668,7 +1706,7 @@ async function gswStats(g){const el=()=>document.getElementById('gsx_'+g.id);if(
   else{const H={apikey:g.pk,Authorization:'Bearer '+g.pk,'Content-Type':'application/json'};const call=fn=>fetch(g.sb+'/rest/v1/rpc/'+fn,{method:'POST',headers:H,body:JSON.stringify({p_key:k})}).then(x=>x.ok?x.json():null).catch(()=>null);
     const [a,b]=await Promise.all([call('analytics_live'),call('analytics_revenue')]);l=a&&{online:num(a.online)};r=b&&{today:num(b.today)}}
   const e=el();if(!e)return;if(!l){e.className='off';e.innerHTML='<i></i>veri alınamadı';return}
-  e.className='';e.innerHTML=`<i></i>${fmt(l.online)} oyunda`+(r&&r.today!=null?` · bugün $${Number(r.today).toLocaleString('tr-TR',{maximumFractionDigits:0})}`:'')}
+  e.className='';e.innerHTML=`<i></i>${fmt(l.online)} ${g.id===GSW_ME?'çevrimiçi · son 2,5 dk':'oyunda'}`+(r&&r.today!=null?` · bugün $${Number(r.today).toLocaleString('tr-TR',{maximumFractionDigits:0})}`:'')}
 function gswGo(id){try{localStorage.setItem(id+'panel.mode',MODE);localStorage.setItem(id+'panel.range',JSON.stringify(RG))}catch(e){}return true}
 document.addEventListener('click',gswClose);document.addEventListener('keydown',e=>{if(e.key==='Escape'){gswClose();closeLevel();fwStop();const m=$('#hqm');if(m)m.classList.remove('on')}});
 
@@ -1751,7 +1789,7 @@ function render(R){const t=R.t,daily=R.daily,days=daily.map(d=>d.day),PL=perLbl(
       <div class="card"><h2>Bırakanların kaldığı bölüm</h2><p class="sub">Dönemde başlayıp iki gündür dönmeyen cihazların ulaştığı en yüksek bölüm · en kalabalık 12</p><div id="x14"></div></div>
       <div class="card"><h2>Hatalar</h2><p class="sub">Dönemde oyunun bildirdiği hatalar (kayıt yazılamadı, sayfa hatası) · ileti metni gönderilmez</p><div class="scroll" id="x12"></div></div>
     </section>
-    <section class="card"><h2>Günün oyuncuları · kim ne yaptı, nerede kaldı</h2><p class="sub">Seçilen günde oynayan herkes, en çok oynayan üstte · oyuncu kimliği kurulum kimliğinin kısa özeti (geri çevrilemez) · "son ekran": o gün en son bulunduğu yer</p>
+    <section class="card"><h2>Günün oyuncuları · kim ne yaptı, nerede kaldı</h2><p class="sub">Seçilen gün için ölçüm alınan oyuncular, en çok oynayan üstte · oyuncu kimliği kurulum kimliğinin kısa özeti (geri çevrilemez) · "son ekran": o gün en son bulunduğu yer</p>
       <form class="dayp" id="dayf"><label class="dbox"><span>Gün</span><input type="date" id="pday" value="${PDAY||TD}" max="${TD}"></label><button class="btn" type="submit">Göster</button></form><div class="scroll" id="x13"><p class="muted">Yükleniyor…</p></div></section>
   </main>`;
   lineChart($('#c1'),days,[{n:'Aktif (DAU)',c:'--s1',v:daily.map(d=>d.dau)},{n:'İlk ölçüm',c:'--s2',v:daily.map(d=>d.inst)}]);
@@ -1876,10 +1914,10 @@ let playerRequest=0;
 async function playersDraw(){const request=++playerRequest,el=$('#x13');if(!el)return;el.innerHTML='<p class="muted">Yükleniyor…</p>';
   try{const P=arr(await rpc('analytics_players',{p_day:PDAY||todayIso()})).map(normPlayer);if(el!==$('#x13')||request!==playerRequest)return;
     el.innerHTML=P.length?`<table class="tbl ptbl"><thead><tr><th class="l">Oyuncu</th><th class="l">Ülke</th><th title="o gün en son girdiği bölüm">Son bölüm</th><th title="ulaştığı en yüksek bölüm">En ileri</th><th>O gün geçtiği</th><th>Denediği</th><th>Takıldı</th><th>Süre</th><th>Oturum</th><th>Gelir (USD)</th><th class="l">Son ekran</th><th class="l">Cihaz</th><th class="l">Sürüm</th><th>Son görülme</th></tr></thead><tbody>${P.map(x=>`<tr>
-      <td class="l">${playerLink(x.id)}${x.neu?'<span class="nwb">yeni</span>':''}</td><td class="l">${ccCell(x.cc)}</td>
+      <td class="l">${playerLink(x.id)}${x.neu?'<span class="nwb">ilk ölçüm</span>':''}</td><td class="l">${ccCell(x.cc)}</td>
       <td>${lvCell(x.lastLvl??x.lvl)}</td><td>${lvCell(x.max)}</td><td><b>${fmt(x.wonDay)}</b></td><td>${fmt(x.triesDay)}</td><td>${fmt(x.stuckDay)}</td><td>${mins(x.sec)}</td><td>${fmt(x.sessions)}</td>
       <td>${usd(x.usd)}</td><td class="l scr">${esc(SCR(x.scr))}</td><td class="l">${devCell(x)}</td><td class="l">${esc(x.v||NA)}</td><td>${x.last?ago(x.last):NA}</td></tr>`).join('')}</tbody></table>
-      <p class="sub" style="margin-top:8px">${fmt(P.length)} oyuncu · ${fmt(P.filter(x=>x.neu).length)} yeni · toplam ${mins(P.reduce((a,x)=>a+(x.sec||0),0))} oyun</p>`:'<p class="muted">Bu gün oynayan yok.</p>'}
+      <p class="sub" style="margin-top:8px">${fmt(P.length)} oyuncu · ${fmt(P.filter(x=>x.neu).length)} ilk ölçüm · toplam ${mins(P.reduce((a,x)=>a+(x.sec||0),0))} oyun</p>`:'<p class="muted">Bu gün için oyun ölçümü yok.</p>'}
   catch(e){if(el!==$('#x13')||request!==playerRequest)return;if(badKey(e)){dropKey();return gate('Şifre yanlış.')}el.innerHTML=`<p class="muted">${missing(e)?'Sunucuda analytics_players henüz yok.':'Oyuncu listesi alınamadı: '+esc(e.message||e)}</p>`}}
 
 /* ---------- gelir şeridi ve son satın almalar (analytics_revenue) ---------- */
@@ -1926,7 +1964,7 @@ function showRangeNote(R,j){
 }
 async function liveStrip(){const el=$('#lstrip');if(!el||!KEY)return;const seq=++stripRequest;
   try{const j=normLive(await rpc('analytics_live'));if(seq<stripShown||el!==$('#lstrip'))return;stripShown=seq;showRangeNote(LAST,j);
-  el.innerHTML=`<i class="dot"></i><span>Şu an oyunda</span><b>${fmt(j.online)}</b><span style="margin-left:14px">Bugün oynayan</span><b>${fmt(j.dau)}</b><span style="margin-left:14px" title="Her cihazın bugünü. Aşağıdaki başlangıç ve bitiş tarihleri bu şeridi değiştirmez.">Bugün ilk ölçüm</span><b>${fmt(j.neu)}</b><span style="margin-left:14px">Bugün geçilen bölüm</span><b>${fmt(j.wins)}</b><span class="muted" style="margin-left:auto">CANLI · Yerel bugün · 5 sn · ${new Date().toLocaleTimeString('tr-TR',{hour:'2-digit',minute:'2-digit',second:'2-digit'})}</span>`;el.hidden=false;watchFeed(j)}
+  el.innerHTML=`<i class="dot"></i><span>Çevrimiçi · son 2,5 dk</span><b>${fmt(j.online)}</b><span style="margin-left:14px">Bugün aktif</span><b>${fmt(j.dau)}</b><span style="margin-left:14px" title="Her cihazın bugünü. Aşağıdaki başlangıç ve bitiş tarihleri bu şeridi değiştirmez.">Bugün ilk ölçüm</span><b>${fmt(j.neu)}</b><span style="margin-left:14px">Bugün geçilen bölüm</span><b>${fmt(j.wins)}</b><span class="muted" style="margin-left:auto">CANLI · Yerel bugün · 5 sn · ${new Date().toLocaleTimeString('tr-TR',{hour:'2-digit',minute:'2-digit',second:'2-digit'})}</span>`;el.hidden=false;watchFeed(j)}
   catch(e){if(seq<stripShown||el!==$('#lstrip'))return;stripShown=seq;showRangeNote(LAST,null);if(badKey(e)){dropKey();return gate('Şifre yanlış.')}el.hidden=false;el.textContent='Canlı sayaçlar alınamadı. Aşağıda son başarılı dönem raporu var.'}}
 
 /* =====================================================================================
@@ -1956,23 +1994,27 @@ function buildTV(){document.body.classList.add('tvm');
   $('#app').innerHTML=`<main class="tv">
     <div class="tvh">${GSW()}<h1>Canlı Panel</h1><span class="st" id="tvst"></span><span class="clock" id="tvclk"></span>${modeSeg()}<button class="btn" id="tvfs" title="Tam ekran">⛶ Tam ekran</button></div>
 
+    <div>
+    <section id="appleSummary" aria-label="App Store indirmeleri ve oyun ölçümleri"></section>
     <section class="big">
-      <div class="bt hl"><button class="hq" data-h="on" title="Nasıl hesaplanıyor?">?</button><span><i class="dot"></i>Şu an oyunda</span><b id="v_on">${NA}</b><em id="e_on">&nbsp;</em></div>
-      <div class="bt"><button class="hq" data-h="dau" title="Nasıl hesaplanıyor?">?</button><span>Bugün oynayan</span><b id="v_dau">${NA}</b><em id="e_dau">&nbsp;</em></div>
+      <div class="bt hl"><button class="hq" data-h="on" title="Nasıl hesaplanıyor?">?</button><span><i class="dot"></i>Çevrimiçi</span><b id="v_on">${NA}</b><em id="e_on">&nbsp;</em></div>
+      <div class="bt"><button class="hq" data-h="dau" title="Nasıl hesaplanıyor?">?</button><span>Bugün aktif</span><b id="v_dau">${NA}</b><em id="e_dau">&nbsp;</em></div>
       <div class="bt"><button class="hq" data-h="new" title="Nasıl hesaplanıyor?">?</button><span>Bugün ilk ölçüm</span><b id="v_new">${NA}</b><em id="e_new">&nbsp;</em></div>
       <div class="bt"><button class="hq" data-h="twins" title="Nasıl hesaplanıyor?">?</button><span>Bugün bölüm</span><b id="v_win">${NA}</b><em id="e_win">&nbsp;</em></div>
       <div class="bt"><button class="hq" data-h="trev" title="Nasıl hesaplanıyor?">?</button><span>Bugün satış</span><b id="v_rev">${NA}</b><em id="e_rev">&nbsp;</em></div>
-      <div class="bt"><button class="hq" data-h="ttot" title="Nasıl hesaplanıyor?">?</button><span>Ölçülen cihaz</span><b id="v_tot">${NA}</b><em id="e_tot">&nbsp;</em></div>
+      <div class="bt"><button class="hq" data-h="ttot" title="Nasıl hesaplanıyor?">?</button><span>Ölçüm kimliği</span><b id="v_tot">${NA}</b><em id="e_tot">&nbsp;</em></div>
       <div class="bt"><button class="hq" data-h="nrec" title="Nasıl hesaplanıyor?">?</button><span>Son 2 saatte</span><b id="v_rec">${NA}</b><em id="e_rec">&nbsp;</em></div>
       <div class="bt"><button class="hq" data-h="ply" title="Nasıl hesaplanıyor?">?</button><span>Oyun süresi / kişi</span><b id="v_ply">${NA}</b><em id="e_ply">&nbsp;</em></div>
     </section>
+    </div>
 
     <section class="tvrow">
       <div class="tvc"><h2>Saat saat geçilen bölüm <small>oyuncunun yerel saati</small></h2><div class="hchart" id="tvh"></div></div>
       <div class="tvcol tvcol1"><div class="tvc" style="min-height:0"><h2><label class="fopt"><input type="checkbox" id="feedEntries" ${LS.get('hideEntries')==='1'?'':'checked'}> girişler</label>Son olaylar <small id="tvfn"></small></h2><ul class="feed" id="tvfeed"></ul><p class="ccsnote" id="tvccn"></p><div class="ccs" id="tvcc"></div></div></div>
     </section></main>
     <button type="button" id="jumpPlayers" hidden aria-controls="tvrecw"></button>
-    <section class="tvrec" id="tvrecw"><button type="button" class="btn backtop" id="backtop">▲ Yukarı</button><h2>Şu an oyunda ve son 2 saatte girenler <small id="tvrecn"></small></h2><p class="sub">Şu an oyunda olanlar en üstte (yeşil), sonra en son görülen · oyuncu kimliği kurulum kimliğinin kısa özeti · "son ekran": şu an ya da en son bulunduğu yer</p><div class="scroll" id="tvrec"><p class="muted">Yükleniyor…</p></div></section>`;
+    <section class="tvrec" id="tvrecw"><button type="button" class="btn backtop" id="backtop">▲ Yukarı</button><h2>Son 2 saatte ölçüm alınan cihazlar <small id="tvrecn"></small></h2><p class="sub">Yeşil işaret son 2,5 dakikada bir olay kaydedildiğini gösterir · oyuncu kimliği kurulum kimliğinin kısa özeti · "son ekran": şu an ya da en son bulunduğu yer</p><div class="scroll" id="tvrec"><p class="muted">Yükleniyor…</p></div></section>`;
+  showDownloads();
   $('#feedEntries').onchange=e=>{LS.set('hideEntries',e.target.checked?'0':'1');if(LAST_LIVE)drawFeed(LAST_LIVE)};
   const behavior=matchMedia('(prefers-reduced-motion: reduce)').matches?'instant':'smooth';
   $('#jumpPlayers').onclick=()=>$('#tvrecw').scrollIntoView({behavior,block:'start'});
@@ -1981,7 +2023,7 @@ function buildTV(){document.body.classList.add('tvm');
   bindTop();TVB=true;TV_SEEN=new Set();TV_FIRST=true;REC_T=0;REV_T=0}
 const FLV=f=>f.l?esc(LVL(f.l)):'Bir bölüm';
 const FTX=f=>{switch(f.k){
-  case 'new':return 'Yeni oyuncu katıldı ✈️';
+  case 'new':return 'İlk ölçüm alındı ✈️';
   case 'open':return 'Oyuna girdi 🎮';
   case 'lvl':return f.w==='win'?`${FLV(f)} geçildi ⬆️`:f.w==='restart'?`${FLV(f)} yeniden başlatıldı 🔁`:f.w?`${FLV(f)} · ${esc(f.w)}`:`${FLV(f)} açıldı`;
   case 'stuck':return `${FLV(f)}: takıldı 🧳`;
@@ -2016,12 +2058,12 @@ async function loadLive(force){
 }
 let LAST_LIVE=null;
 function renderLive(j){if(!TVB)buildTV();LAST_LIVE=j;
-  setNum($('#v_on'),j.online);$('#e_on').innerHTML=j.online!=null?'analiz açık · son 2,5 dk':'&nbsp;';
+  setNum($('#v_on'),j.online);$('#e_on').innerHTML=j.online!=null?'son 2,5 dk · olay':'&nbsp;';
   setNum($('#v_dau'),j.dau);$('#e_dau').innerHTML=j.dauY!=null?`dün bu saatte ${fmt(j.dauY)} ${cmp(j.dau,j.dauY)}`:'&nbsp;';
   setNum($('#v_new'),j.neu);$('#e_new').innerHTML=j.neuY!=null?`dün bu saatte ${fmt(j.neuY)} ${cmp(j.neu,j.neuY)}`:'&nbsp;';
   setNum($('#v_win'),j.wins);$('#e_win').innerHTML=j.winsY!=null?`dün bu saatte ${fmt(j.winsY)} ${cmp(j.wins,j.winsY)}`:'&nbsp;';
   setNum($('#v_tot'),j.total);$('#e_tot').innerHTML=j.total!=null?'yalnız analiz açıkken':'&nbsp;';
-  const pm=PLAYPER(j);setNum($('#v_ply'),pm,v=>v===0&&j.playSec>0?'<1 dk':v+' dk');$('#e_ply').innerHTML=pm!=null?'bugün oynayan başına':'henüz oynayan yok';
+  const pm=PLAYPER(j);setNum($('#v_ply'),pm,v=>v===0&&j.playSec>0?'<1 dk':v+' dk');$('#e_ply').innerHTML=pm!=null?'bugün oynayan başına':j.dau===0?'aktif ölçüm yok':'süre verisi yok';
 
   if(j.hourly)hourChart($('#tvh'),j.hourly,{label:'Saat saat geçilen bölüm, bugün ve dün'});else $('#tvh').innerHTML=EMPTY;
   drawFeed(j);watchFeed(j);stamp()}
@@ -2043,14 +2085,14 @@ function drawFeed(j){
 let REC_T=0,REC_BUSY=false;
 async function loadRecent(force){const view=viewVersion,el=$('#tvrec');if(!el||REC_BUSY)return;if(!force&&Date.now()-REC_T<14000)return;REC_BUSY=true;REC_T=Date.now();
   try{const P=arr(await rpc('analytics_recent')).map(normPlayer);if(el!==$('#tvrec'))return;const on=P.filter(x=>x.on).length;
-    setNum($('#v_rec'),P.length);$('#e_rec').innerHTML=`${fmt(on)} kişi şu an oyunda`;$('#tvrecn').textContent=P.length?`${fmt(P.length)} oyuncu · ${fmt(on)} şu an oyunda`:'';
+    setNum($('#v_rec'),P.length);$('#e_rec').innerHTML=`${fmt(on)} çevrimiçi`;$('#tvrecn').textContent=P.length?`${fmt(P.length)} oyuncu · ${fmt(on)} çevrimiçi`:'';
     const jump=$('#jumpPlayers');
     jump.hidden=!P.length;
-    jump.textContent=`▼ Oyuncular · ${fmt(on)} şu an oyunda · ${fmt(P.length)} son 2 saatte`;
+    jump.textContent=`▼ Oyuncular · ${fmt(on)} çevrimiçi · ${fmt(P.length)} son 2 saatte`;
     el.innerHTML=P.length?`<table class="tbl ptbl"><thead><tr><th class="l">Oyuncu</th><th class="l">Ülke</th><th title="en son girdiği bölüm">Bölüm</th><th title="ulaştığı en yüksek bölüm">En ileri</th><th title="toplam kazandığı bölüm">Geçtiği</th><th>Oturum</th><th>Bugün süre</th><th>Son oturum</th><th class="l">Son ekran</th><th class="l">Cihaz</th><th class="l">Sürüm</th><th>Son görülme</th></tr></thead><tbody>${P.map(x=>`<tr class="${x.on?'on':''}">
-      <td class="l">${x.on?'<span class="onl" title="şu an oyunda"></span>':''}${playerLink(x.id)}</td><td class="l">${ccCell(x.cc)}</td>
+      <td class="l">${x.on?'<span class="onl" title="Son 2,5 dakikada olay kaydedildi"></span>':''}${playerLink(x.id)}</td><td class="l">${ccCell(x.cc)}</td>
       <td>${lvCell(x.lvl)}</td><td>${lvCell(x.max)}</td><td>${fmt(x.won)}</td><td>${fmt(x.sessions)}</td><td>${mins(x.secT)}</td><td>${mins(x.sessSec)}</td>
-      <td class="l scr">${esc(SCR(x.scr))}</td><td class="l">${devCell(x)}</td><td class="l">${esc(x.v||NA)}</td><td>${x.on?'<b style="color:#7dffad">şu an</b>':x.last?ago(x.last):NA}</td></tr>`).join('')}</tbody></table>`:'<p class="muted">Son 2 saatte oynayan yok.</p>'}
+      <td class="l scr">${esc(SCR(x.scr))}</td><td class="l">${devCell(x)}</td><td class="l">${esc(x.v||NA)}</td><td>${x.last?ago(x.last):NA}</td></tr>`).join('')}</tbody></table>`:'<p class="muted">Son 2 saatte oyun ölçümü alınmadı.</p>'}
   catch(e){if(el!==$('#tvrec'))return;$('#jumpPlayers').hidden=true;$('#e_rec').textContent='Veri alınamadı';$('#tvrecn').textContent='';if(badKey(e)){dropKey();return gate('Şifre yanlış.')}el.innerHTML=`<p class="muted">${missing(e)?'Sunucuda analytics_recent henüz yok.':'Oyuncu listesi alınamadı: '+esc(e.message||e)}</p>`;setNum($('#v_rec'),null)}
   finally{if(view===viewVersion)REC_BUSY=false}}
 
@@ -2081,12 +2123,12 @@ function celebrate(x){if(FWOFF())return;let b=$('#fwb');if(!b){b=document.create
 function fwStop(){const b=$('#fwb');if(b){clearTimeout(b._t);b.classList.remove('on')}const c=$('#fwc');if(c){cancelAnimationFrame(c._r);(c._bt||[]).forEach(clearTimeout);c._bt=[];try{c.getContext('2d').clearRect(0,0,c.width,c.height)}catch(e){}}}
 
 /* ---------- kartlardaki ? : hesaplama açıklaması ---------- */
-const HELP={on:['Şu an oyunda','Son 2,5 dakika içinde oyundan olay gelen cihaz sayısı. Oyun açıkken her 15 saniyede bir sinyal gönderir.'],
-  dau:['Bugün oynayan','Bugün (her oyuncunun kendi yerel günüyle) oyundan en az bir olay gelen farklı cihaz.'],new:['Bugün ilk ölçüm','Bugün ilk kez analitik verisi gönderen kurulum kimliği. Analiz kapalı olan oyuncular görünmez. Apple indirmeleri Detaylı ekranındadır.'],
-  twins:['Bugün geçilen bölüm','Bugün kazanılan bölüm denemeleri.'],ttot:['Ölçülen cihaz','Bugüne kadar görülen bütün cihazlar.'],
+const HELP={on:['Çevrimiçi','Son 2,5 dakikada oyun olayı kaydedilen ölçüm kimlikleri. Uygulamayı kapatan bir cihaz kısa süre daha sayılabilir. Oyun analizi kapalı olan cihazlar görünmez.'],
+  dau:['Bugün aktif','Oyuncunun yerel gününde oyun analizi açıkken etkinlik kaydedilen ölçüm kimlikleri.'],new:['Bugün ilk ölçüm','Oyuncunun yerel gününde ilk kez veri gönderen ölçüm kimlikleri. Yeni izin dönemi yeni bir kimlik oluşturabilir. Apple ilk indirmelerini üstteki raporda görebilirsin.'],
+  twins:['Bugün geçilen bölüm','Bugün kazanılan bölüm denemeleri.'],ttot:['Ölçüm kimliği','İlk veri gönderiminden itibaren sayılan farklı ölçüm kimlikleri. Aynı cihazda yeni bir izin dönemi yeni bir kimlik oluşturabilir.'],
   trev:['Bugün satış','Bugün doğrulanan gerçek satın almaların ABD liste fiyatıyla toplamı, mağaza payı öncesi.'],
   ply:['Oyun süresi / kişi','Bugün kaydedilen toplam aktif süre, bugün oynayan cihaz sayısına bölünür.'],nrec:['Son 2 saatte','Son 2 saatte oyundan olay gelen farklı cihaz. Aşağıdaki listede tek tek görünür.'],
-  inst:['İlk ölçüm','Seçili dönemde ilk kez veri gönderen kurulum kimliği. Analiz kapalıysa sayılmaz. Alttaki toplam: bugüne kadar görülen tüm cihazlar.'],act:['Aktif oyuncu','Seçili dönemde en az bir olay gönderen farklı cihaz. Günlük ortalama: günlük aktif cihazların ortalaması.'],
+  inst:['İlk ölçüm','Seçili dönemde ilk kez veri gönderen ölçüm kimliği. Analiz kapalıysa sayılmaz. Alttaki toplam tüm zamanları kapsar.'],act:['Aktif oyuncu','Seçili dönemde en az bir olay gönderen farklı cihaz. Günlük ortalama: günlük aktif cihazların ortalaması.'],
   wins:['Geçilen bölüm','Seçili dönemde kazanılan bölüm denemeleri. Oyuncu başı: kazanan oyuncu başına.'],ses:['Oturum','Seçili dönemde başlayan oturumlar.'],
   d1:['Oyuncu dönüşü','İlk oynadıkları günden tam 1, 3, 7, 14 veya 30 gün sonra dönen oyuncuların oranı. Her günün oranı için yalnız ölçüm günü tamamlanmış kurulumlar sayılır.'],
   buyers:['Satın alan','Seçili dönemde en az bir doğrulanmış gerçek satın alma yapan farklı cihaz.'],rev:['Gelir','Seçili dönemde doğrulanan gerçek satışlar × ABD liste fiyatı. Mağaza payı ve vergi düşülmemiştir; yerel fiyat farkı yoktur.'],
