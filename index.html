@@ -1584,12 +1584,15 @@ const appleDay = s => typeof s==='string' && /^\d{4}-\d\d-\d\d$/.test(s) && addD
 const appleDate = s => appleDay(s) ? s.split('-').reverse().join('.') : NA;
 function appleSnapshot(report) {
   if (report?.app!=='6847869945' || !appleDay(report.processed) || !report.days || !Object.keys(report.days).length) throw Error('Puzzle Airways raporu bekleniyor.');
-  const days = {};
+  const days = {}, metrics = report.source === 'asc-metrics';
   for (const [key, counts] of Object.entries(report.days)) {
-    if (!appleDay(key) || key>report.processed || !Array.isArray(counts) || counts.length!==3 || counts.some(n=>!Number.isSafeInteger(n)||n<0)) throw Error('Geçersiz günlük indirme verisi.');
+    // Apple Metrics exposes first downloads and redownloads, without the
+    // update column of the full segmented report. Missing is never zero.
+    if (!appleDay(key) || key>report.processed || !Array.isArray(counts) || counts.length!==3 ||
+        counts.some((n,i)=>!(metrics && i===2 && n===null) && (!Number.isSafeInteger(n)||n<0))) throw Error('Geçersiz günlük indirme verisi.');
     days[key]=counts;
   }
-  return {app:report.app,processed:report.processed,days};
+  return {app:report.app,processed:report.processed,days,...(metrics?{source:'asc-metrics'}:{})};
 }
 function savedApple(){
   try{return appleSnapshot(JSON.parse(LS.get('apple104')))}catch{return null}
@@ -1624,7 +1627,7 @@ function appleSummary(report,R){
     const span=R?'Seçili dönem':appleDate(dates[0])+' – '+appleDate(last);
     status=span+' · '+fmt(scope.count)+'/'+fmt(scope.expected)+' gün';
     if(R)status+=(scope.count<scope.expected?' · Eksik gün var, toplam hesaplanmadı':'')+' · Son Apple günü '+appleDate(last);
-    status+=' · İşleme '+appleDate(report.processed);
+    status+=(report.source==='asc-metrics'?' · Okuma ':' · İşleme ')+appleDate(report.processed);
   }
   return '<div class="dlHead"><div class="dlFirst"><span>App Store · '+label+'</span><b>'+fmt(count)+'</b></div>'+
     '<div class="dlDates"><strong>'+period+'</strong><span id="dlStatus" role="status">'+status+'</span></div>'+
@@ -1648,7 +1651,9 @@ function showDownloads(R){
       if(file.size>2000000)throw Error();
       const next=appleSnapshot(JSON.parse(await file.text()));
       if(input!==$('#appleFile'))return;
-      if(savedApple()?.processed>next.processed)throw Error();
+      const previous=savedApple();
+      if(previous?.processed>next.processed && (previous.source!=='asc-metrics' ||
+          Object.keys(next.days).sort().at(-1)<Object.keys(previous.days).sort().at(-1)))throw Error();
       const value=JSON.stringify(next);LS.set('apple104',value);
       if(LS.get('apple104')!==value)throw Error();
       showDownloads(R)
