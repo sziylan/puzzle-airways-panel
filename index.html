@@ -665,7 +665,7 @@ button.pv-open:focus-visible{outline:2px solid #fff;outline-offset:4px}
 'use strict';
 /* =====================================================================================
    Puzzle Airways · ekip paneli. Dead End Garage panelinin görünümü ve düzeniyle.
-   Oyun ölçümleri sunucudan, Apple indirmeleri bu tarayıcıdaki doğrulanmış JSON raporundan gelir.
+   Oyun ölçümleri sunucudan, Apple indirmeleri sunucudaki Apple raporundan veya yerel yedekten gelir.
    Sunucu bir sayıyı vermiyorsa "—" yazılır; 0 yalnız sunucu 0 dediğinde görünür.
    ===================================================================================== */
 const SB_URL="https://hjyxyozvtyhabztrrbng.supabase.co",SB_KEY="sb_publishable_CH2YBrtxD-aryZVkAyIYnA_P_S4-ggq";
@@ -770,7 +770,7 @@ async function rpc(fn,b){const H={apikey:SB_KEY,Authorization:'Bearer '+SB_KEY,'
   return Array.isArray(j)?j.filter(x=>x&&!x.test):j}
 const badKey=e=>!!e&&(/bad_key|wrong key|invalid key/i.test(e.body||'')||e.status===401);
 const missing=e=>!!e&&(e.status===404||/PGRST202|Could not find the function/.test(e.body||''));
-function dropKey(){LS.del('apple104');LS.del('key');KEY='';}
+function dropKey(){clearAppleSession();LS.del('apple104');LS.del('key');KEY='';}
 
 /* ---------- giriş kapısı ---------- */
 function gate(msg){resetView();stopTimers();wake(false);LAST=null;LAST_LIVE=null;LAST_REV=null;
@@ -1579,20 +1579,50 @@ Object.assign(window,{buildGlobe,renderGlobe,updateGlobeRevenue,stopGlobe});
 })();
 ;
 // Public panel code must never include private Apple metrics, account keys or signed links.
-// A single report replaces its previous snapshot. Consecutive Apple files overlap.
+// Revisions replace a day. Never add overlapping snapshots. Missing is not zero.
 const appleDay = s => typeof s==='string' && /^\d{4}-\d\d-\d\d$/.test(s) && addDays(s,0)===s;
 const appleDate = s => appleDay(s) ? s.split('-').reverse().join('.') : NA;
 function appleSnapshot(report) {
   if (report?.app!=='6847869945' || !appleDay(report.processed) || !report.days || !Object.keys(report.days).length) throw Error('Puzzle Airways raporu bekleniyor.');
-  const days = {}, metrics = report.source === 'asc-metrics';
+  const days = {}, metrics = report.source === 'asc-metrics', server=report.source==='apple-server';
   for (const [key, counts] of Object.entries(report.days)) {
     // Apple Metrics exposes first downloads and redownloads, without the
     // update column of the full segmented report. Missing is never zero.
     if (!appleDay(key) || key>report.processed || !Array.isArray(counts) || counts.length!==3 ||
-        counts.some((n,i)=>!(metrics && i===2 && n===null) && (!Number.isSafeInteger(n)||n<0))) throw Error('Geçersiz günlük indirme verisi.');
+        counts.some((n,i)=>!(((metrics && i===2)||(server && i>0)) && n===null) && (!Number.isSafeInteger(n)||n<0))) throw Error('Geçersiz günlük indirme verisi.');
     days[key]=counts;
   }
-  return {app:report.app,processed:report.processed,days,...(metrics?{source:'asc-metrics'}:{})};
+  return {app:report.app,processed:report.processed,days,...(metrics?{source:'asc-metrics'}:server?{source:'apple-server',api:report.api===true,synced:report.synced}:{})};
+}
+let appleRemote=null,appleEpoch=0,appleBusy=false,appleDue=0,appleError=false,appleView;
+function clearAppleSession(){
+  ++appleEpoch;appleRemote=null;appleBusy=false;appleDue=0;appleError=false;appleView=undefined;
+}
+function combinedApple(local,remote){
+  if(!remote)return local;
+  if(!local)return remote;
+  const days={...local.days};
+  for(const [day,row] of Object.entries(remote.days)){
+    days[day]=row.map((v,i)=>v??local.days[day]?.[i]??null);
+  }
+  return {...remote,days};
+}
+async function refreshApple(){
+  if(!KEY||appleBusy||Date.now()<appleDue||document.hidden)return;
+  const epoch=appleEpoch, key=KEY;
+  appleBusy=true;
+  try{
+    const r=await rpc('analytics_apple');
+    if(epoch!==appleEpoch||KEY!==key)return;
+    if(r?.source!=='apple-server'||!Number.isFinite(Date.parse(r.synced)))throw Error();
+    appleRemote=appleSnapshot(r);appleError=false;appleDue=Date.now()+15*60000;
+  }catch{
+    if(epoch!==appleEpoch||KEY!==key)return;
+    appleError=true;appleDue=Date.now()+2*60000;
+  }finally{
+    if(epoch===appleEpoch)appleBusy=false;
+  }
+  if(epoch===appleEpoch&&KEY===key)showDownloads(appleView);
 }
 function savedApple(){
   try{return appleSnapshot(JSON.parse(LS.get('apple104')))}catch{return null}
@@ -1627,23 +1657,29 @@ function appleSummary(report,R){
     const span=R?'Seçili dönem':appleDate(dates[0])+' – '+appleDate(last);
     status=span+' · '+fmt(scope.count)+'/'+fmt(scope.expected)+' gün';
     if(R)status+=(scope.count<scope.expected?' · Eksik gün var, toplam hesaplanmadı':'')+' · Son Apple günü '+appleDate(last);
-    status+=(report.source==='asc-metrics'?' · Okuma ':' · İşleme ')+appleDate(report.processed);
+    if(report.source==='apple-server'){
+      status+=' · '+(report.api?'Apple API':'App Store Connect')+' · Son aktarım '+new Date(report.synced).toLocaleString('tr-TR',{dateStyle:'short',timeStyle:'short'});
+      if(Date.now()-Date.parse(report.synced)>48*3600000)status+=' · Rapor güncel olmayabilir';
+    }else status+=(report.source==='asc-metrics'?' · Okuma ':' · İşleme ')+appleDate(report.processed);
   }
+  if(appleError)status+=' · Sunucudan güncellenemedi, tekrar denenecek';
+  if(R&&last&&R.to>last)status+=' · Apple henüz bu dönemin tamamını raporlamadı. '+appleDate(last)+' ilk indirme sayısı '+fmt(report.days[last][0]);
   return '<div class="dlHead"><div class="dlFirst"><span>App Store · '+label+'</span><b>'+fmt(count)+'</b></div>'+
     '<div class="dlDates"><strong>'+period+'</strong><span id="dlStatus" role="status">'+status+'</span></div>'+
     '<label class="btn">Apple raporu yükle<input type="file" accept=".json" id="appleFile" hidden></label>'+
-    (report?'<button class="btn" id="clearApple">Raporu kaldır</button>':'')+'</div>';
+    (savedApple()?'<button class="btn" id="clearApple">Yerel raporu kaldır</button>':'')+'</div>';
 }
 function showDownloads(R){
   const host=$(R?'#downloads':'#appleSummary'); if(!host)return;
-  const report=savedApple();
+  appleView=R;
+  const report=combinedApple(savedApple(),appleRemote);
   host.innerHTML=appleSummary(report,R)+(R?
     '<div class="scroll"><table><thead><tr><th>Gün</th><th>İlk indirme</th><th>Yeniden indirme</th><th>Güncelleme</th><th>İlk ölçüm</th><th>Ölçülen aktif</th></tr></thead><tbody>'+
     (appleRows(R,report).map(([day,...values])=>'<tr><td>'+appleDate(day)+'</td>'+values.map(v=>'<td>'+fmt(v)+'</td>').join('')+'</tr>').join('')||tblEmpty(6))+
     '</tbody></table></div><p class="sub">İlk üç sayı Apple raporundan gelir. Son iki sayı, oyun analizi açıkken ölçülen kimlikleri oyuncunun yerel gününe göre sayar. Yeni izin dönemi yeni bir ölçüm kimliği oluşturabilir. Bu sayılardan izin oranı çıkarılamaz. Çizgi (—) veri eksikliğini, 0 raporlanan sıfırı gösterir.</p>'+
     '<p class="sub">Ölçülen sürümler · '+(R.ver.map(v=>esc(v.v)+' · '+fmt(v.n)).join(' &nbsp; / &nbsp; ')||'Kayıt yok')+'</p>':
     '<p class="sub">Oyun analizi kapalıysa cihaz aşağıdaki sayaçlarda görünmez. İlk ölçüm, bir ölçüm kimliğinden gelen ilk veridir. Çevrimiçi sayısı son 2,5 dakikadaki olaylara dayanır.</p>');
-  if(report)$('#clearApple').onclick=()=>{LS.del('apple104');showDownloads(R)};
+  if(savedApple())$('#clearApple').onclick=()=>{LS.del('apple104');showDownloads(R)};
   const input=$('#appleFile');
   input.onchange=async e=>{
     const file=e.target.files[0]; if(!file)return;
@@ -1651,6 +1687,7 @@ function showDownloads(R){
       if(file.size>2000000)throw Error();
       const next=appleSnapshot(JSON.parse(await file.text()));
       if(input!==$('#appleFile'))return;
+      if(next.source==='apple-server')throw Error();
       const previous=savedApple();
       if(previous?.processed>next.processed && (previous.source!=='asc-metrics' ||
           Object.keys(next.days).sort().at(-1)<Object.keys(previous.days).sort().at(-1)))throw Error();
@@ -1724,7 +1761,7 @@ function perLbl(R){const f=R.from||(R.daily[0]||{}).day,t=R.to||R.today;if(!f||!
 async function load(){if(!KEY)return gate();if(MODE!=='detail')return loadLive(true);
   const seq=++rangeRequest,view=viewVersion;LOADING=true;
   if(!$('main'))$('#app').innerHTML='<p class="muted" style="padding:24px">Yükleniyor…</p>';
-  try{const {f,t}=rgDates();const j=await rpc('analytics_range',{p_from:f,p_to:t});if(view!==viewVersion||seq!==rangeRequest)return;LAST=normRange(j);render(LAST)}
+  try{const {f,t}=rgDates();const j=await rpc('analytics_range',{p_from:f,p_to:t});if(view!==viewVersion||seq!==rangeRequest)return;LAST=normRange(j);render(LAST);refreshApple()}
   catch(e){if(view!==viewVersion||seq!==rangeRequest)return;if(badKey(e)){dropKey();return gate('Şifre yanlış.')}
     if(!$('main'))$('#app').innerHTML=`<div class="card gate"><h2>Bağlanılamadı</h2><p class="err">${esc(e.message||e)}</p><button class="btn" id="retry">Tekrar dene</button></div>`,$('#retry').onclick=load;
     else{const w=$('#loaderr');if(w){w.hidden=false;w.textContent='Son yenileme başarısız: '+(e.message||e)}}}
@@ -2049,7 +2086,7 @@ async function loadLive(force){
       if(!$('#glcv'))buildGlobe();
       renderGlobe(j);watchFeed(j);stamp();
     }else{renderLive(j);loadRecent(force)}
-    loadRev(force)
+    loadRev(force);refreshApple()
   }catch(e){
     if(view!==viewVersion)return;
     if(badKey(e)){dropKey();return gate('Şifre yanlış.')}
